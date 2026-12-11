@@ -1,7 +1,7 @@
 /* Habit Year service worker */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const SHELL_CACHE = 'habit-year-shell-' + VERSION;
-const RUNTIME_CACHE = 'habit-year-runtime-' + VERSION;
+const RUNTIME_CACHE = 'habit-year-runtime'; // kept across versions so the chart library stays available offline
 const SHELL = [
   './',
   './index.html',

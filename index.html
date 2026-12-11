@@ -314,6 +314,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 .celbox .primary{min-height:44px;padding:6px 22px}
 .celbox.perfect{border-width:4px;box-shadow:0 0 0 6px rgba(245,197,24,.25),0 20px 50px rgba(0,0,0,.35)}
 .celbox.soft{border-color:var(--accent)}
+.bkcard{border:2px dashed var(--accent)}
+.bkcard p{margin:0 0 10px}
 .softicon{font-size:3.4rem;line-height:1;margin:6px 0 8px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
 .burst{width:140px;height:140px;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
 .burst .rays{transform-origin:50% 50%;animation:spin 6s linear infinite}
@@ -340,7 +342,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   var LANGS = ['ar', 'en', 'fr', 'es'];
   var ICONS = ['❄️','💝','🌱','🌷','☀️','🏖️','🍉','🌻','🍂','🎃','🍁','🎄'];
   var THEMES = ['#38bdf8','#f472b6','#4ade80','#fb7185','#facc15','#22d3ee','#f97316','#fbbf24','#d97706','#a855f7','#b45309','#16a34a'];
-  var APP_VERSION = '3.2';
+  var APP_VERSION = '3.3';
   var CUR_YEAR = new Date().getFullYear();
   var BASE_YEARS = [2026, 2027, 2028, CUR_YEAR - 1, CUR_YEAR, CUR_YEAR + 1].filter(function (y, i, a) { return a.indexOf(y) === i; }).sort();
   var TABS = ['today', 'year', 'stats', 'tasks', 'me'];
@@ -393,7 +395,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       goToday: 'This month', seeInYear: 'See in year grid', obBack: '‹ Back', lockedL: 'Locked', tabStats: 'Stats', obWelcome: 'Welcome to Habit Year', obTag: 'Build habits that last — one day at a time, all year long.', obLang: 'Choose your language', obStart: 'Get started', obPick: 'Pick your habits', obPickSub: 'Choose what fits you. You can change them any time.', obCustom: 'Your own habit…', obNext: 'Next', obReady: 'You’re all set! 🎉', obTip1: 'Tap a habit once to mark it done.', obTip2: 'Reach 85% in a day to unlock a celebration and rewards.', obTip3: 'Install the app to use it offline, like any other app.', obGo: 'Let’s go', obSkip: 'Skip', obSelected: '{n} selected',
       tplNames: ['Pray Fajr on time', 'Read Quran', 'Read 10 pages', 'Walk 30 minutes', 'Work out', 'Drink 8 glasses of water', 'Sleep before 11 pm', 'Eat healthy, no sugar', 'Meditate 10 minutes', 'Learn something new', 'Write a journal', 'Call family'],
       heatmap: 'Year map', less: 'Less', more: 'More', bestStreak: 'Best streak', perfectDays: 'Perfect days', rate30: 'Last 30 days', checkins: 'Check-ins', byWeekday: 'By day of week', perHabitT: 'Habit performance', curStreak: 'Current', best: 'Best', badges: 'Badges', newBadge: '🏅 New badge: {b}', bFirst: 'First step', bPerfect: 'Perfect day', bStreak: '{n}-day streak', bChecks: '{n} check-ins', bLevel: 'Level {n}', bTasks: '{n} tasks done', bGoal: 'First goal', share: '📤 Share', shareText: 'My progress today on Habit Year', shareSaved: 'Image saved', appearance: 'Appearance', themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', accentL: 'App color', habitIcon: 'Icon', habitColor: 'Color', daysU: 'days', noStats: 'Start checking in habits to see your statistics.', shortcuts: 'Keyboard: 1–5 switch tabs, Ctrl+Z undo.',
-      appShort: 'Habit Year', tabToday: 'Today', tabYear: 'Year', tabTasks: 'Tasks', tabMe: 'Me', gMorning: 'Good morning', gAfternoon: 'Good afternoon', gEvening: 'Good evening', todayHabits: 'Today’s habits', tapHint: 'Tap once for done, again for missed, again to clear.', noHabitsToday: 'Add your first habit to start tracking.', goAddHabits: 'Add habits', last7: 'Last 7 days', todayTasks: 'Due today', allTasks: 'All tasks', noTodayTasks: 'Nothing due today. 🎉', settings: 'Settings', install: 'Install app', installBtn: '📲 Install', installIOS: 'On iPhone: tap Share, then “Add to Home Screen”.', installOther: 'Use your browser menu → “Install app” or “Add to Home screen”.', installedL: '✅ Installed on this device', updated: 'A new version is ready.', reload: 'Reload', edit: 'Edit', save: 'Save', cancel: 'Cancel', moveUp: 'Move up', moveDown: 'Move down', habitDeleted: 'Habit deleted', todoDeleted: 'Task deleted', clearedT: 'Completed tasks cleared', itemDeleted: 'Deleted', progressToday: 'Today’s progress', about: 'About', aboutText: 'Your data stays on this device. Use Backup to move it.', paintShort: 'Drag', dataL: 'Data',
+      appShort: 'Habit Year', tabToday: 'Today', tabYear: 'Year', tabTasks: 'Tasks', tabMe: 'Me', gMorning: 'Good morning', gAfternoon: 'Good afternoon', gEvening: 'Good evening', todayHabits: 'Today’s habits', tapHint: 'Tap once for done, again for missed, again to clear.', noHabitsToday: 'Add your first habit to start tracking.', goAddHabits: 'Add habits', last7: 'Last 7 days', todayTasks: 'Due today', allTasks: 'All tasks', noTodayTasks: 'Nothing due today. 🎉', settings: 'Settings', install: 'Install app', installBtn: '📲 Install', installIOS: 'On iPhone: tap Share, then “Add to Home Screen”.', installOther: 'Use your browser menu → “Install app” or “Add to Home screen”.', installedL: '✅ Installed on this device', updated: 'A new version is ready.', reload: 'Reload', edit: 'Edit', save: 'Save', cancel: 'Cancel', moveUp: 'Move up', moveDown: 'Move down', saveFail: '⚠️ Could not save — storage is full or blocked. Save a backup now.', syncedT: 'Updated from another window', bkTitle: 'Protect your progress', bkText: 'Your data lives only on this device. Save a backup file so you never lose it.', bkNow: '💾 Save backup', bkLater: 'Later', habitDeleted: 'Habit deleted', todoDeleted: 'Task deleted', clearedT: 'Completed tasks cleared', itemDeleted: 'Deleted', progressToday: 'Today’s progress', about: 'About', aboutText: 'Your data stays on this device. Use Backup to move it.', paintShort: 'Drag', dataL: 'Data',
       todos: 'To-do', todoPh: 'New task', todoDue: 'Due date (optional)', todoTime: 'Time (optional)', todoAll: 'All', todoActive: 'Active', todoDoneF: 'Done', todoFilter: 'Filter tasks', noTodos: 'No tasks yet', remaining: '{n} remaining', clearDone: 'Clear completed', markTodo: 'Mark task done', addTodo: 'Add task', overdueL: 'Overdue',
     },
     ar: {
@@ -419,7 +421,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       goToday: 'الشهر الحالي', seeInYear: 'عرض في الجدول السنوي', obBack: 'رجوع ›', lockedL: 'مقفل', tabStats: 'الإحصاءات', obWelcome: 'أهلًا بك في متتبع العادات', obTag: 'ابنِ عادات تدوم، يومًا بعد يوم، طوال السنة.', obLang: 'اختر لغتك', obStart: 'ابدأ', obPick: 'اختر عاداتك', obPickSub: 'اختر ما يناسبك، وتقدر تغيّرها في أي وقت.', obCustom: 'عادة خاصة بك…', obNext: 'التالي', obReady: 'كل شيء جاهز! 🎉', obTip1: 'المس العادة مرة واحدة لتسجيلها كمنجزة.', obTip2: 'حقق 85% في يومك لتحصل على احتفال ومكافآت.', obTip3: 'ثبّت التطبيق ليعمل بدون إنترنت مثل أي تطبيق.', obGo: 'لنبدأ', obSkip: 'تخطي', obSelected: '{n} مختارة',
       tplNames: ['صلاة الفجر في وقتها', 'ورد القرآن', 'قراءة ١٠ صفحات', 'المشي ٣٠ دقيقة', 'تمارين رياضية', 'شرب ٨ أكواب ماء', 'النوم قبل ١١ مساءً', 'أكل صحي بدون سكر', 'تأمل ١٠ دقائق', 'تعلّم شيء جديد', 'كتابة اليوميات', 'التواصل مع العائلة'],
       heatmap: 'خريطة السنة', less: 'أقل', more: 'أكثر', bestStreak: 'أطول سلسلة', perfectDays: 'أيام مثالية', rate30: 'آخر 30 يومًا', checkins: 'مرات الإنجاز', byWeekday: 'حسب أيام الأسبوع', perHabitT: 'أداء العادات', curStreak: 'الحالية', best: 'الأفضل', badges: 'الأوسمة', newBadge: '🏅 وسام جديد: {b}', bFirst: 'الخطوة الأولى', bPerfect: 'يوم مثالي', bStreak: 'سلسلة {n} يوم', bChecks: '{n} إنجاز', bLevel: 'المستوى {n}', bTasks: '{n} مهمة منجزة', bGoal: 'أول هدف', share: '📤 مشاركة', shareText: 'تقدّمي اليوم في متتبع العادات', shareSaved: 'تم حفظ الصورة', appearance: 'المظهر', themeAuto: 'تلقائي', themeLight: 'فاتح', themeDark: 'داكن', accentL: 'لون التطبيق', habitIcon: 'الأيقونة', habitColor: 'اللون', daysU: 'يوم', noStats: 'ابدأ بتسجيل عاداتك لتظهر إحصاءاتك هنا.', shortcuts: 'لوحة المفاتيح: 1–5 للتنقل، Ctrl+Z للتراجع.',
-      appShort: 'متتبع العادات', tabToday: 'اليوم', tabYear: 'السنة', tabTasks: 'المهام', tabMe: 'أنا', gMorning: 'صباح الخير', gAfternoon: 'مساء النور', gEvening: 'مساء الخير', todayHabits: 'عادات اليوم', tapHint: 'اضغط مرة: منجز، مرة ثانية: فائت، ومرة ثالثة: مسح.', noHabitsToday: 'أضف أول عادة لتبدأ المتابعة.', goAddHabits: 'إضافة عادات', last7: 'آخر 7 أيام', todayTasks: 'مهام اليوم', allTasks: 'كل المهام', noTodayTasks: 'لا توجد مهام مستحقة اليوم. 🎉', settings: 'الإعدادات', install: 'تثبيت التطبيق', installBtn: '📲 تثبيت', installIOS: 'في الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', installOther: 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', installedL: '✅ مثبّت على هذا الجهاز', updated: 'يوجد إصدار جديد جاهز.', reload: 'تحديث', edit: 'تعديل', save: 'حفظ', cancel: 'إلغاء', moveUp: 'تحريك لأعلى', moveDown: 'تحريك لأسفل', habitDeleted: 'تم حذف العادة', todoDeleted: 'تم حذف المهمة', clearedT: 'تم مسح المهام المنجزة', itemDeleted: 'تم الحذف', progressToday: 'تقدّم اليوم', about: 'عن التطبيق', aboutText: 'بياناتك محفوظة على هذا الجهاز فقط. استخدم النسخ الاحتياطي لنقلها.', paintShort: 'السحب', dataL: 'البيانات',
+      appShort: 'متتبع العادات', tabToday: 'اليوم', tabYear: 'السنة', tabTasks: 'المهام', tabMe: 'أنا', gMorning: 'صباح الخير', gAfternoon: 'مساء النور', gEvening: 'مساء الخير', todayHabits: 'عادات اليوم', tapHint: 'اضغط مرة: منجز، مرة ثانية: فائت، ومرة ثالثة: مسح.', noHabitsToday: 'أضف أول عادة لتبدأ المتابعة.', goAddHabits: 'إضافة عادات', last7: 'آخر 7 أيام', todayTasks: 'مهام اليوم', allTasks: 'كل المهام', noTodayTasks: 'لا توجد مهام مستحقة اليوم. 🎉', settings: 'الإعدادات', install: 'تثبيت التطبيق', installBtn: '📲 تثبيت', installIOS: 'في الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', installOther: 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».', installedL: '✅ مثبّت على هذا الجهاز', updated: 'يوجد إصدار جديد جاهز.', reload: 'تحديث', edit: 'تعديل', save: 'حفظ', cancel: 'إلغاء', moveUp: 'تحريك لأعلى', moveDown: 'تحريك لأسفل', saveFail: '⚠️ تعذّر الحفظ — مساحة التخزين ممتلئة أو محجوبة. احفظ نسخة احتياطية الآن.', syncedT: 'تم التحديث من نافذة أخرى', bkTitle: 'احمِ إنجازك', bkText: 'بياناتك محفوظة على هذا الجهاز فقط. احفظ ملف نسخة احتياطية حتى لا تضيع أبدًا.', bkNow: '💾 حفظ نسخة', bkLater: 'لاحقًا', habitDeleted: 'تم حذف العادة', todoDeleted: 'تم حذف المهمة', clearedT: 'تم مسح المهام المنجزة', itemDeleted: 'تم الحذف', progressToday: 'تقدّم اليوم', about: 'عن التطبيق', aboutText: 'بياناتك محفوظة على هذا الجهاز فقط. استخدم النسخ الاحتياطي لنقلها.', paintShort: 'السحب', dataL: 'البيانات',
       todos: 'المهام', todoPh: 'مهمة جديدة', todoDue: 'تاريخ الاستحقاق (اختياري)', todoTime: 'الوقت (اختياري)', todoAll: 'الكل', todoActive: 'النشطة', todoDoneF: 'المنجزة', todoFilter: 'تصفية المهام', noTodos: 'لا توجد مهام بعد', remaining: '{n} متبقية', clearDone: 'مسح المنجزة', markTodo: 'تعليم المهمة كمنجزة', addTodo: 'إضافة مهمة', overdueL: 'متأخرة',
     },
     fr: {
@@ -445,7 +447,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       goToday: 'Ce mois-ci', seeInYear: 'Voir dans la grille annuelle', obBack: '‹ Retour', lockedL: 'Verrouillé', tabStats: 'Stats', obWelcome: 'Bienvenue dans Habit Year', obTag: 'Construisez des habitudes durables, jour après jour, toute l’année.', obLang: 'Choisissez votre langue', obStart: 'Commencer', obPick: 'Choisissez vos habitudes', obPickSub: 'Choisissez ce qui vous convient. Modifiable à tout moment.', obCustom: 'Votre propre habitude…', obNext: 'Suivant', obReady: 'Tout est prêt ! 🎉', obTip1: 'Touchez une habitude une fois pour la marquer faite.', obTip2: 'Atteignez 85 % dans la journée pour une célébration et des récompenses.', obTip3: 'Installez l’app pour l’utiliser hors ligne.', obGo: 'C’est parti', obSkip: 'Passer', obSelected: '{n} choisie(s)',
       tplNames: ['Prière du Fajr à l’heure', 'Lire le Coran', 'Lire 10 pages', 'Marcher 30 minutes', 'Faire du sport', 'Boire 8 verres d’eau', 'Dormir avant 23 h', 'Manger sain, sans sucre', 'Méditer 10 minutes', 'Apprendre quelque chose', 'Écrire un journal', 'Appeler la famille'],
       heatmap: 'Carte de l’année', less: 'Moins', more: 'Plus', bestStreak: 'Meilleure série', perfectDays: 'Jours parfaits', rate30: '30 derniers jours', checkins: 'Validations', byWeekday: 'Par jour de la semaine', perHabitT: 'Performance des habitudes', curStreak: 'Actuelle', best: 'Record', badges: 'Badges', newBadge: '🏅 Nouveau badge : {b}', bFirst: 'Premier pas', bPerfect: 'Journée parfaite', bStreak: 'Série de {n} jours', bChecks: '{n} validations', bLevel: 'Niveau {n}', bTasks: '{n} tâches faites', bGoal: 'Premier objectif', share: '📤 Partager', shareText: 'Mes progrès du jour sur Habit Year', shareSaved: 'Image enregistrée', appearance: 'Apparence', themeAuto: 'Auto', themeLight: 'Clair', themeDark: 'Sombre', accentL: 'Couleur de l’app', habitIcon: 'Icône', habitColor: 'Couleur', daysU: 'jours', noStats: 'Validez vos habitudes pour voir vos statistiques.', shortcuts: 'Clavier : 1–5 pour les onglets, Ctrl+Z pour annuler.',
-      appShort: 'Habit Year', tabToday: 'Aujourd’hui', tabYear: 'Année', tabTasks: 'Tâches', tabMe: 'Moi', gMorning: 'Bonjour', gAfternoon: 'Bon après-midi', gEvening: 'Bonsoir', todayHabits: 'Habitudes du jour', tapHint: 'Touchez une fois : fait, encore : manqué, encore : effacer.', noHabitsToday: 'Ajoutez votre première habitude pour commencer.', goAddHabits: 'Ajouter des habitudes', last7: '7 derniers jours', todayTasks: 'À faire aujourd’hui', allTasks: 'Toutes les tâches', noTodayTasks: 'Rien à faire aujourd’hui. 🎉', settings: 'Réglages', install: 'Installer l’app', installBtn: '📲 Installer', installIOS: 'Sur iPhone : Partager, puis « Sur l’écran d’accueil ».', installOther: 'Menu du navigateur → « Installer l’application ».', installedL: '✅ Installée sur cet appareil', updated: 'Une nouvelle version est prête.', reload: 'Recharger', edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler', moveUp: 'Monter', moveDown: 'Descendre', habitDeleted: 'Habitude supprimée', todoDeleted: 'Tâche supprimée', clearedT: 'Tâches terminées effacées', itemDeleted: 'Supprimé', progressToday: 'Progression du jour', about: 'À propos', aboutText: 'Vos données restent sur cet appareil. Utilisez la sauvegarde pour les déplacer.', paintShort: 'Glisser', dataL: 'Données',
+      appShort: 'Habit Year', tabToday: 'Aujourd’hui', tabYear: 'Année', tabTasks: 'Tâches', tabMe: 'Moi', gMorning: 'Bonjour', gAfternoon: 'Bon après-midi', gEvening: 'Bonsoir', todayHabits: 'Habitudes du jour', tapHint: 'Touchez une fois : fait, encore : manqué, encore : effacer.', noHabitsToday: 'Ajoutez votre première habitude pour commencer.', goAddHabits: 'Ajouter des habitudes', last7: '7 derniers jours', todayTasks: 'À faire aujourd’hui', allTasks: 'Toutes les tâches', noTodayTasks: 'Rien à faire aujourd’hui. 🎉', settings: 'Réglages', install: 'Installer l’app', installBtn: '📲 Installer', installIOS: 'Sur iPhone : Partager, puis « Sur l’écran d’accueil ».', installOther: 'Menu du navigateur → « Installer l’application ».', installedL: '✅ Installée sur cet appareil', updated: 'Une nouvelle version est prête.', reload: 'Recharger', edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler', moveUp: 'Monter', moveDown: 'Descendre', saveFail: '⚠️ Enregistrement impossible — stockage plein ou bloqué. Faites une sauvegarde.', syncedT: 'Mis à jour depuis une autre fenêtre', bkTitle: 'Protégez vos progrès', bkText: 'Vos données sont uniquement sur cet appareil. Enregistrez une sauvegarde pour ne jamais les perdre.', bkNow: '💾 Sauvegarder', bkLater: 'Plus tard', habitDeleted: 'Habitude supprimée', todoDeleted: 'Tâche supprimée', clearedT: 'Tâches terminées effacées', itemDeleted: 'Supprimé', progressToday: 'Progression du jour', about: 'À propos', aboutText: 'Vos données restent sur cet appareil. Utilisez la sauvegarde pour les déplacer.', paintShort: 'Glisser', dataL: 'Données',
       todos: 'Tâches', todoPh: 'Nouvelle tâche', todoDue: 'Échéance (facultatif)', todoTime: 'Heure (facultatif)', todoAll: 'Toutes', todoActive: 'Actives', todoDoneF: 'Terminées', todoFilter: 'Filtrer les tâches', noTodos: 'Aucune tâche pour le moment', remaining: '{n} restante(s)', clearDone: 'Effacer les terminées', markTodo: 'Marquer la tâche comme faite', addTodo: 'Ajouter la tâche', overdueL: 'En retard',
     },
     es: {
@@ -471,7 +473,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       goToday: 'Este mes', seeInYear: 'Ver en la cuadrícula anual', obBack: '‹ Atrás', lockedL: 'Bloqueada', tabStats: 'Estadísticas', obWelcome: 'Bienvenido a Habit Year', obTag: 'Crea hábitos que duren, día a día, todo el año.', obLang: 'Elige tu idioma', obStart: 'Empezar', obPick: 'Elige tus hábitos', obPickSub: 'Elige lo que te encaje. Puedes cambiarlos cuando quieras.', obCustom: 'Tu propio hábito…', obNext: 'Siguiente', obReady: '¡Todo listo! 🎉', obTip1: 'Toca un hábito una vez para marcarlo como hecho.', obTip2: 'Llega al 85 % en un día para una celebración y recompensas.', obTip3: 'Instala la app para usarla sin conexión.', obGo: 'Vamos', obSkip: 'Omitir', obSelected: '{n} elegidos',
       tplNames: ['Rezar el Fajr a tiempo', 'Leer el Corán', 'Leer 10 páginas', 'Caminar 30 minutos', 'Hacer ejercicio', 'Beber 8 vasos de agua', 'Dormir antes de las 23 h', 'Comer sano, sin azúcar', 'Meditar 10 minutos', 'Aprender algo nuevo', 'Escribir un diario', 'Llamar a la familia'],
       heatmap: 'Mapa del año', less: 'Menos', more: 'Más', bestStreak: 'Mejor racha', perfectDays: 'Días perfectos', rate30: 'Últimos 30 días', checkins: 'Registros', byWeekday: 'Por día de la semana', perHabitT: 'Rendimiento de hábitos', curStreak: 'Actual', best: 'Mejor', badges: 'Insignias', newBadge: '🏅 Nueva insignia: {b}', bFirst: 'Primer paso', bPerfect: 'Día perfecto', bStreak: 'Racha de {n} días', bChecks: '{n} registros', bLevel: 'Nivel {n}', bTasks: '{n} tareas hechas', bGoal: 'Primera meta', share: '📤 Compartir', shareText: 'Mi progreso de hoy en Habit Year', shareSaved: 'Imagen guardada', appearance: 'Apariencia', themeAuto: 'Automático', themeLight: 'Claro', themeDark: 'Oscuro', accentL: 'Color de la app', habitIcon: 'Icono', habitColor: 'Color', daysU: 'días', noStats: 'Empieza a registrar hábitos para ver tus estadísticas.', shortcuts: 'Teclado: 1–5 cambia de pestaña, Ctrl+Z deshace.',
-      appShort: 'Habit Year', tabToday: 'Hoy', tabYear: 'Año', tabTasks: 'Tareas', tabMe: 'Yo', gMorning: 'Buenos días', gAfternoon: 'Buenas tardes', gEvening: 'Buenas noches', todayHabits: 'Hábitos de hoy', tapHint: 'Toca una vez: hecho, otra: fallado, otra: borrar.', noHabitsToday: 'Añade tu primer hábito para empezar.', goAddHabits: 'Añadir hábitos', last7: 'Últimos 7 días', todayTasks: 'Para hoy', allTasks: 'Todas las tareas', noTodayTasks: 'Nada pendiente hoy. 🎉', settings: 'Ajustes', install: 'Instalar app', installBtn: '📲 Instalar', installIOS: 'En iPhone: Compartir y luego «Añadir a pantalla de inicio».', installOther: 'Menú del navegador → «Instalar aplicación».', installedL: '✅ Instalada en este dispositivo', updated: 'Hay una nueva versión lista.', reload: 'Recargar', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', moveUp: 'Subir', moveDown: 'Bajar', habitDeleted: 'Hábito eliminado', todoDeleted: 'Tarea eliminada', clearedT: 'Tareas completadas borradas', itemDeleted: 'Eliminado', progressToday: 'Progreso de hoy', about: 'Acerca de', aboutText: 'Tus datos se quedan en este dispositivo. Usa la copia de seguridad para moverlos.', paintShort: 'Arrastrar', dataL: 'Datos',
+      appShort: 'Habit Year', tabToday: 'Hoy', tabYear: 'Año', tabTasks: 'Tareas', tabMe: 'Yo', gMorning: 'Buenos días', gAfternoon: 'Buenas tardes', gEvening: 'Buenas noches', todayHabits: 'Hábitos de hoy', tapHint: 'Toca una vez: hecho, otra: fallado, otra: borrar.', noHabitsToday: 'Añade tu primer hábito para empezar.', goAddHabits: 'Añadir hábitos', last7: 'Últimos 7 días', todayTasks: 'Para hoy', allTasks: 'Todas las tareas', noTodayTasks: 'Nada pendiente hoy. 🎉', settings: 'Ajustes', install: 'Instalar app', installBtn: '📲 Instalar', installIOS: 'En iPhone: Compartir y luego «Añadir a pantalla de inicio».', installOther: 'Menú del navegador → «Instalar aplicación».', installedL: '✅ Instalada en este dispositivo', updated: 'Hay una nueva versión lista.', reload: 'Recargar', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', moveUp: 'Subir', moveDown: 'Bajar', saveFail: '⚠️ No se pudo guardar: almacenamiento lleno o bloqueado. Haz una copia ahora.', syncedT: 'Actualizado desde otra ventana', bkTitle: 'Protege tu progreso', bkText: 'Tus datos están solo en este dispositivo. Guarda una copia para no perderlos nunca.', bkNow: '💾 Guardar copia', bkLater: 'Más tarde', habitDeleted: 'Hábito eliminado', todoDeleted: 'Tarea eliminada', clearedT: 'Tareas completadas borradas', itemDeleted: 'Eliminado', progressToday: 'Progreso de hoy', about: 'Acerca de', aboutText: 'Tus datos se quedan en este dispositivo. Usa la copia de seguridad para moverlos.', paintShort: 'Arrastrar', dataL: 'Datos',
       todos: 'Tareas', todoPh: 'Nueva tarea', todoDue: 'Fecha límite (opcional)', todoTime: 'Hora (opcional)', todoAll: 'Todas', todoActive: 'Activas', todoDoneF: 'Hechas', todoFilter: 'Filtrar tareas', noTodos: 'Aún no hay tareas', remaining: '{n} pendientes', clearDone: 'Borrar completadas', markTodo: 'Marcar tarea como hecha', addTodo: 'Añadir tarea', overdueL: 'Atrasada',
     }
   };
@@ -593,17 +595,21 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     return clone(DEF);
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
+    var raw = JSON.stringify(S);
+    try { localStorage.setItem(KEY, raw); lastSaved = raw; }
+    catch (e) { if (typeof showToast === 'function') showToast(t('saveFail'), t('bkNow'), 'saveFile', true); }
     if (typeof checkBadges === 'function') checkBadges();
   }
 
+  var lastSaved = null;
   var firstRun = (function () { try { return !localStorage.getItem(KEY); } catch (e) { return false; } })();
   var S = load();
   function loadPrefs() {
-    var d = { theme: 'auto', accent: 'green' };
+    var d = { theme: 'auto', accent: 'green', lastBackup: 0, bkSnooze: 0 };
     try { var o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
       if (['auto', 'light', 'dark'].indexOf(o.theme) >= 0) d.theme = o.theme;
-      if (ACCENTS[o.accent]) d.accent = o.accent; } catch (e) { }
+      if (ACCENTS[o.accent]) d.accent = o.accent;
+      if (o.lastBackup > 0) d.lastBackup = +o.lastBackup; if (o.bkSnooze > 0) d.bkSnooze = +o.bkSnooze; } catch (e) { }
     return d;
   }
   var P = loadPrefs();
@@ -679,7 +685,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   }
   function streak() {
     var n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-    if (!S.days[keyOf(d)]) d.setDate(d.getDate() - 1); // today empty -> start from yesterday
+    if (dayPct(keyOf(d)) < REWARD_AT) d.setDate(d.getDate() - 1); // today not finished yet -> count up to yesterday
     var c = 0;
     while (dayPct(keyOf(d)) >= REWARD_AT) { c++; d.setDate(d.getDate() - 1); }
     return c;
@@ -733,7 +739,10 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       var ids = got.map(function (b) { return b.id; });
       if (Array.isArray(seen)) {
         var fresh = got.filter(function (b) { return seen.indexOf(b.id) < 0; });
-        if (fresh.length && toastEl.hidden) showToast(t('newBadge').replace('{b}', fresh[0].i + ' ' + fresh[0].n));
+        if (fresh.length) {
+          if (!toastEl.hidden || !cel.hidden) { ids = ids.filter(function (id) { return id !== fresh[0].id; }); badgeTimer = setTimeout(checkBadges, 5500); }
+          else showToast(t('newBadge').replace('{b}', fresh[0].i + ' ' + fresh[0].n));
+        }
       }
       try { localStorage.setItem(BADGE_KEY, JSON.stringify(ids)); } catch (e) { }
     }, 400);
@@ -824,7 +833,9 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
           (x.icon ? '<span class="ic" aria-hidden="true">' + esc(x.icon) + '</span>' : '') +
           '<span class="tx"' + (x.ink ? ' style="color:' + x.ink + '"' : '') + '>' + esc(x.text) + '</span><span class="' + c.cls + '" data-end="' + todoEnd(x) + '">' + esc(c.text) + '</span></li>';
       }).join('') + '</ul>' : '<p class="empty">' + esc(t('noTodayTasks')) + '</p>') + '</section>';
-    return hero + habitsCard + tasks + week + quoteHTML();
+    var bk = needBackup() ? '<section class="card bkcard" aria-labelledby="bkT"><h3 id="bkT">🛡️ ' + esc(t('bkTitle')) + '</h3><p class="sub">' + esc(t('bkText')) + '</p>' +
+      '<div class="row"><button type="button" class="primary" data-act="saveFile">' + esc(t('bkNow')) + '</button><button type="button" data-act="bkLater">' + esc(t('bkLater')) + '</button></div></section>' : '';
+    return hero + bk + habitsCard + tasks + week + quoteHTML();
   }
   function statsHTML2() {
     var st = statsData(), tk = todayKey(), y = S.year;
@@ -1138,8 +1149,16 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
     document.title = t('title') === 'Habit Year' ? 'Habit Year' : t('title') + ' | Habit Year';
   }
+  function focusSelector(el) { // a stable selector for a focused button, so focus survives a re-render
+    if (!el || el === document.body || !app.contains(el) || !el.getAttribute || !el.getAttribute('data-act')) return '';
+    var sel = '[data-act="' + el.getAttribute('data-act') + '"]';
+    ['data-h', 'data-d', 'data-id', 'data-tab', 'data-m', 'data-k', 'data-v', 'data-f', 'data-dir', 'data-target', 'data-i', 'data-l', 'data-n'].forEach(function (a) {
+      var v = el.getAttribute(a); if (v != null) sel += '[' + a + '="' + CSS.escape(v) + '"]';
+    });
+    return sel;
+  }
   function render() {
-    var sy = window.scrollY, hs = {}, keep = {}, focusId = document.activeElement && document.activeElement.id;
+    var sy = window.scrollY, hs = {}, keep = {}, ae = document.activeElement, focusId = ae && ae.id, focusSel = focusSelector(ae);
     document.querySelectorAll('[data-hs]').forEach(function (el) { hs[el.getAttribute('data-hs')] = el.scrollLeft; });
     document.querySelectorAll('[data-keep]').forEach(function (el) { keep[el.id] = el.value; });
     var ta = document.getElementById('backupTa'); if (ta) ui.backup = ta.value;
@@ -1147,7 +1166,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     applyLang();
     app.classList.toggle('paint', !!S.paint);
     if (ui.ob) { app.innerHTML = onboardingHTML(); window.scrollTo(0, 0); var oi = document.getElementById('obIn'); if (oi && focusId === 'obIn') oi.focus(); return; }
-    var fresh = ui.viewChanged;
+    var fresh = ui.viewChanged; ui.viewChanged0 = fresh;
     var view = ui.tab === 'today' ? todayHTML() :
       ui.tab === 'stats' ? statsHTML2() :
       ui.tab === 'year' ? (ui.month == null ? yearViewHTML() : monthHTML(ui.month)) :
@@ -1159,6 +1178,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     document.querySelectorAll('[data-hs]').forEach(function (el) { var v = hs[el.getAttribute('data-hs')]; if (v != null) el.scrollLeft = v; });
     if (ui.scrollTop) { ui.scrollTop = false; window.scrollTo(0, 0); } else window.scrollTo(0, sy);
     if (focusId) { var f = document.getElementById(focusId); if (f && f.matches('input,select,textarea')) f.focus({ preventScroll: true }); }
+    else if (focusSel && !ui.viewChanged0) { var fb = app.querySelector(focusSel); if (fb && !fb.disabled) fb.focus({ preventScroll: true }); }
     updateClock();
     if (ui.tab === 'year' && ui.month != null) drawChart(ui.month);
     if (ui.toTodayCol && ui.tab === 'year' && ui.month != null) {
@@ -1275,7 +1295,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   }
   var confettiRAF = 0;
   function celebrate(kind) {
-    kind = kind || 'p85';
+    kind = kind || 'p85'; celReturn = focusSelector(document.activeElement);
     var msg = pickMsg(kind), soft = kind === 'cons';
     if (soft) {
       cel.innerHTML = '<div class="celbox soft"><div class="softicon" aria-hidden="true">🌱</div>' +
@@ -1296,9 +1316,11 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     var btn = cel.querySelector('button'); if (btn) btn.focus();
     if (!reducedMotion) confetti(cel.querySelector('canvas'));
   }
+  var celReturn = '';
   function closeCel() {
     cancelAnimationFrame(confettiRAF);
     cel.hidden = true; cel.innerHTML = '';
+    if (celReturn) { var r = app.querySelector(celReturn); celReturn = ''; if (r) r.focus({ preventScroll: true }); }
   }
   function confetti(cv) {
     var ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
@@ -1391,8 +1413,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     feedback(before);
   }
   function inputVal(id) { var el = document.getElementById(id); var v = el ? el.value.trim() : ''; if (el) el.value = ''; return v; }
-  function addHabit() { var v = inputVal('habitIn'); if (!v) return; S.habits.push({ id: uid(), name: v }); save(); render(); }
-  function addAch() { var v = inputVal('achIn'); if (!v) return; S.ach.push({ date: todayKey(), text: v }); save(); render(); }
+  function addHabit() { var v = inputVal('habitIn'); if (!v) return; pushUndo(); S.habits.push({ id: uid(), name: v }); save(); render(); }
+  function addAch() { var v = inputVal('achIn'); if (!v) return; pushUndo(); S.ach.push({ date: todayKey(), text: v }); save(); render(); }
   function obAdd() {
     var inp = document.getElementById('obIn'), v = inp ? inp.value.trim().slice(0, 80) : '';
     if (!v) return; ui.obCustom.push(v); render(); var ni = document.getElementById('obIn'); if (ni) ni.focus();
@@ -1453,7 +1475,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     });
     ui.editHabit = null; ui.habitDraft = null; save(); render();
   }
-  function addGoal() { var v = inputVal('goalIn'); if (!v) return; S.goals.push({ id: uid(), text: v, done: false }); save(); render(); }
+  function addGoal() { var v = inputVal('goalIn'); if (!v) return; pushUndo(); S.goals.push({ id: uid(), text: v, done: false }); save(); render(); }
   function addTodo() {
     var el = document.getElementById('todoIn'), v = el ? el.value.trim().slice(0, 120) : '';
     if (!v) { if (el) el.focus(); return; }
@@ -1497,10 +1519,16 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       if (!ok) { var e2 = document.getElementById('backupTa'); if (e2) { e2.focus(); e2.select(); } }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setMsg(t('copied')); render(); }, fail);
+      navigator.clipboard.writeText(text).then(function () { markBackup(); setMsg(t('copied')); render(); }, fail);
     } else fail();
   }
+  function markBackup() { P.lastBackup = Date.now(); savePrefs(); }
+  function needBackup() {
+    var n = Date.now(), d = 864e5;
+    return statsData().checks >= 15 && n - P.lastBackup > 14 * d && n - P.bkSnooze > 3 * d;
+  }
   function saveFile() {
+    markBackup();
     var blob = new Blob([exportText()], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'habit-year-' + S.year + '.json';
@@ -1526,7 +1554,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
         if (ui.tab !== 'year') goTab('year'); else { ui.scrollTop = true; render(); }
         break;
       case 'back': ui.month = null; ui.scrollTop = true; render(); break;
-      case 'rew': var k = el.getAttribute('data-k'); if (S.rew[k]) delete S.rew[k]; else S.rew[k] = true; save(); render(); break;
+      case 'rew': var k = el.getAttribute('data-k'); pushUndo(); if (S.rew[k]) delete S.rew[k]; else S.rew[k] = true; save(); render(); break;
       case 'paint': S.paint = !S.paint; save(); render(); break;
       case 'undo': undo(); break;
       case 'addHabit': addHabit(); break;
@@ -1572,7 +1600,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       case 'addAch': addAch(); break;
       case 'delAch': pushUndo(); S.ach.splice(+el.getAttribute('data-i'), 1); save(); render(); showToast(t('itemDeleted'), t('undo'), 'toastUndo'); break;
       case 'addGoal': addGoal(); break;
-      case 'togGoal': S.goals.forEach(function (g) { if (g.id === el.getAttribute('data-id')) g.done = !g.done; }); save(); render(); break;
+      case 'togGoal': pushUndo(); S.goals.forEach(function (g) { if (g.id === el.getAttribute('data-id')) g.done = !g.done; }); save(); render(); break;
       case 'addTodo': addTodo(); break;
       case 'todoFilter': ui.todoFilter = el.getAttribute('data-f'); render(); break;
       case 'styleTodo': var sid = el.getAttribute('data-id'); ui.styleOpen = ui.styleOpen === sid ? null : sid; render(); break;
@@ -1589,7 +1617,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       case 'show': ui.backup = exportText(); setMsg(''); var ta0 = document.getElementById('backupTa'); if (ta0) ta0.value = ui.backup; render(); break;
       case 'copy': copyData(); break;
       case 'import': var ta1 = document.getElementById('backupTa'); doImport(ta1 ? ta1.value : ''); break;
-      case 'saveFile': saveFile(); break;
+      case 'saveFile': hideToast(); saveFile(); render(); break;
+      case 'bkLater': P.bkSnooze = Date.now(); savePrefs(); render(); break;
       case 'closeCel': closeCel(); break;
     }
   });
@@ -1689,10 +1718,15 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     setText('clkDate', fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
     setText('clkHijri', fmt({ day: 'numeric', month: 'long', year: 'numeric' }, 'islamic-umalqura'));
   }
-  var lastMin = '';
+  var lastMin = '', lastDay = '';
   setInterval(function () {
     updateClock(); updateCountdowns();
-    var m = todayKey() + '|' + S.todos.filter(todoOverdue).length;
+    var tkNow = todayKey(), m = tkNow + '|' + S.todos.filter(todoOverdue).length;
+    if (lastDay && tkNow !== lastDay) { // a new day began while the app was open
+      if (ui.qdate === lastDay) ui.qdate = tkNow;
+      var ny = +tkNow.slice(0, 4); if (+lastDay.slice(0, 4) !== ny && S.year === ny - 1) { S.year = ny; save(); }
+    }
+    lastDay = tkNow;
     if (m !== lastMin) { // a to-do became overdue or the day changed: re-render, unless the user is busy
       var first = !lastMin; lastMin = m;
       var a = document.activeElement;
@@ -1708,6 +1742,12 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     document.head.appendChild(l);
   }
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyTheme(); render(); }); } catch (e) { } }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY || !e.newValue || e.newValue === lastSaved) return;
+    try { S = sanitize(JSON.parse(e.newValue)); } catch (err) { return; }
+    lastSaved = e.newValue; undoStack = [];
+    if (!drag && modalEl.hidden) { render(); showToast(t('syncedT')); }
+  });
   function initBadges() { // remember already-earned badges so only new ones are announced
     try { if (!localStorage.getItem(BADGE_KEY)) localStorage.setItem(BADGE_KEY, JSON.stringify(badgeList().filter(function (b) { return b.ok; }).map(function (b) { return b.id; }))); } catch (e) { }
   }
@@ -1716,6 +1756,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     if (S.year !== CUR_YEAR) { S.year = CUR_YEAR; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } } // always start on this year
     if (location.hash.slice(1) !== ui.tab) { try { history.replaceState(null, '', '#' + ui.tab); } catch (e) { } }
     render(); loadFont();
+    try { if (navigator.storage && navigator.storage.persist && !firstRun) navigator.storage.persisted().then(function (p) { if (!p) navigator.storage.persist(); }).catch(function () { }); } catch (e) { }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
