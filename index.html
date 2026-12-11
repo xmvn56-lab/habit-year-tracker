@@ -117,6 +117,24 @@ table.grid{border-collapse:separate;border-spacing:2px;user-select:none;-webkit-
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .tcheck{width:32px;height:32px;padding:0;font-size:1rem;line-height:1;background:var(--card)}
 .tcheck[aria-pressed=true]{background:var(--done);color:var(--gold);border-color:var(--accent)}
+.todo{flex-wrap:wrap;border-radius:10px;padding-inline:6px!important}
+.todo.tc{border-inline-start:5px solid var(--tc);background:var(--card);background:color-mix(in srgb,var(--tc) 13%,var(--card));margin-top:4px;border-top:0}
+.todo .tx{flex:1 1 50%}
+.todo .ic{font-size:1.15rem;line-height:1;color:var(--tc,var(--accent))}
+.todo .meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;flex-basis:100%;padding-inline-start:40px}
+.todo .meta:empty{display:none}
+.cd{font-size:.76rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd.over{color:var(--no);background:var(--miss)}
+.cd.soon{color:#b45309}
+.stylep{flex-basis:100%;display:grid;gap:6px;padding:8px;margin-top:4px;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+.stylep .lbl{font-size:.8rem;color:var(--muted)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:34px;height:34px;min-width:34px;padding:0;border-radius:50%;border:2px solid var(--line);font-size:1rem}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.sw.ink button{border-radius:9px;font-weight:800}
+.sw.shp button{border-radius:9px;background:var(--card)}
+details.newstyle{margin-top:6px}
+details.newstyle summary{cursor:pointer;font-size:.88rem;color:var(--accent);font-weight:600;min-height:32px;display:flex;align-items:center}
 .list li .dt.over{color:var(--no);font-weight:700}
 .quote blockquote{margin:10px 0 4px;font-size:1.05rem}
 .quote .orig{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.2rem;direction:rtl;text-align:right;margin:6px 0;color:var(--accent)}
@@ -155,6 +173,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   var ICONS = ['❄️','💝','🌱','🌷','☀️','🏖️','🍉','🌻','🍂','🎃','🍁','🎄'];
   var THEMES = ['#38bdf8','#f472b6','#4ade80','#fb7185','#facc15','#22d3ee','#f97316','#fbbf24','#d97706','#a855f7','#b45309','#16a34a'];
   var BASE_YEARS = [2026, 2027, 2028];
+  var TODO_COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#78716c'];
+  var TODO_ICONS = ['●', '■', '▲', '◆', '★', '♥', '📚', '💼', '🏃', '🛒', '📞', '💡', '🕌', '🎯'];
 
   var DEF = {
     lang: 'ar',
@@ -194,6 +214,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       balance: 'Running balance', perHabit: 'Habits this month', dayPctLbl: 'Day %', habit: 'Habit',
       open: 'Open', confirmDel: 'Delete this habit and its history?', chartOff: 'Chart unavailable offline.',
       yearTiles: 'Months', markGoal: 'Mark goal',
+      styleT: '🎨 Style', styleNew: '🎨 Style for new task', taskColor: 'Task color', inkColor: 'Text color', shape: 'Shape', noneL: 'None', editStyle: 'Change style', leftT: '{t} left', overT: 'Overdue by {t}', uD: 'd', uH: 'h', uM: 'm', uS: 's', colorNames: ['Red', 'Orange', 'Yellow', 'Green', 'Cyan', 'Blue', 'Purple', 'Pink', 'Gray'],
       todos: 'To-do', todoPh: 'New task', todoDue: 'Due date (optional)', todoTime: 'Time (optional)', todoAll: 'All', todoActive: 'Active', todoDoneF: 'Done', todoFilter: 'Filter tasks', noTodos: 'No tasks yet', remaining: '{n} remaining', clearDone: 'Clear completed', markTodo: 'Mark task done', addTodo: 'Add task', overdueL: 'Overdue',
     },
     ar: {
@@ -215,6 +236,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       balance: 'الرصيد التراكمي', perHabit: 'العادات هذا الشهر', dayPctLbl: '% اليوم', habit: 'العادة',
       open: 'فتح', confirmDel: 'حذف هذه العادة وسجلها؟', chartOff: 'الرسم البياني غير متاح دون اتصال.',
       yearTiles: 'الأشهر', markGoal: 'تعليم الهدف',
+      styleT: '🎨 التنسيق', styleNew: '🎨 تنسيق المهمة الجديدة', taskColor: 'لون المهمة', inkColor: 'لون الخط', shape: 'الشكل', noneL: 'بدون', editStyle: 'تغيير التنسيق', leftT: 'باقي {t}', overT: 'متأخرة {t}', uD: 'يوم', uH: 'س', uM: 'د', uS: 'ث', colorNames: ['أحمر', 'برتقالي', 'أصفر', 'أخضر', 'سماوي', 'أزرق', 'بنفسجي', 'وردي', 'رمادي'],
       todos: 'المهام', todoPh: 'مهمة جديدة', todoDue: 'تاريخ الاستحقاق (اختياري)', todoTime: 'الوقت (اختياري)', todoAll: 'الكل', todoActive: 'النشطة', todoDoneF: 'المنجزة', todoFilter: 'تصفية المهام', noTodos: 'لا توجد مهام بعد', remaining: '{n} متبقية', clearDone: 'مسح المنجزة', markTodo: 'تعليم المهمة كمنجزة', addTodo: 'إضافة مهمة', overdueL: 'متأخرة',
     },
     fr: {
@@ -236,6 +258,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       balance: 'Solde cumulé', perHabit: 'Habitudes ce mois-ci', dayPctLbl: '% du jour', habit: 'Habitude',
       open: 'Ouvrir', confirmDel: 'Supprimer cette habitude et son historique ?', chartOff: 'Graphique indisponible hors ligne.',
       yearTiles: 'Mois', markGoal: 'Cocher l’objectif',
+      styleT: '🎨 Style', styleNew: '🎨 Style de la nouvelle tâche', taskColor: 'Couleur de la tâche', inkColor: 'Couleur du texte', shape: 'Forme', noneL: 'Aucune', editStyle: 'Modifier le style', leftT: 'Reste {t}', overT: 'En retard de {t}', uD: 'j', uH: 'h', uM: 'min', uS: 's', colorNames: ['Rouge', 'Orange', 'Jaune', 'Vert', 'Cyan', 'Bleu', 'Violet', 'Rose', 'Gris'],
       todos: 'Tâches', todoPh: 'Nouvelle tâche', todoDue: 'Échéance (facultatif)', todoTime: 'Heure (facultatif)', todoAll: 'Toutes', todoActive: 'Actives', todoDoneF: 'Terminées', todoFilter: 'Filtrer les tâches', noTodos: 'Aucune tâche pour le moment', remaining: '{n} restante(s)', clearDone: 'Effacer les terminées', markTodo: 'Marquer la tâche comme faite', addTodo: 'Ajouter la tâche', overdueL: 'En retard',
     },
     es: {
@@ -257,6 +280,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       balance: 'Balance acumulado', perHabit: 'Hábitos este mes', dayPctLbl: '% del día', habit: 'Hábito',
       open: 'Abrir', confirmDel: '¿Eliminar este hábito y su historial?', chartOff: 'Gráfico no disponible sin conexión.',
       yearTiles: 'Meses', markGoal: 'Marcar meta',
+      styleT: '🎨 Estilo', styleNew: '🎨 Estilo de la nueva tarea', taskColor: 'Color de la tarea', inkColor: 'Color del texto', shape: 'Forma', noneL: 'Ninguno', editStyle: 'Cambiar estilo', leftT: 'Quedan {t}', overT: 'Atrasada {t}', uD: 'd', uH: 'h', uM: 'min', uS: 's', colorNames: ['Rojo', 'Naranja', 'Amarillo', 'Verde', 'Cian', 'Azul', 'Morado', 'Rosa', 'Gris'],
       todos: 'Tareas', todoPh: 'Nueva tarea', todoDue: 'Fecha límite (opcional)', todoTime: 'Hora (opcional)', todoAll: 'Todas', todoActive: 'Activas', todoDoneF: 'Hechas', todoFilter: 'Filtrar tareas', noTodos: 'Aún no hay tareas', remaining: '{n} pendientes', clearDone: 'Borrar completadas', markTodo: 'Marcar tarea como hecha', addTodo: 'Añadir tarea', overdueL: 'Atrasada',
     }
   };
@@ -346,14 +370,16 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     if (Array.isArray(o.todos)) {
       s.todos = o.todos.filter(function (x) { return isObj(x) && typeof x.text === 'string' && x.text.trim(); })
         .map(function (x, i) { return { id: x.id != null ? String(x.id) : 't' + Date.now() + '_' + i, text: x.text.slice(0, 120),
-          done: !!x.done, due: KEY_RE.test(x.due) ? x.due : '', time: TIME_RE.test(x.time) ? x.time : '' }; });
+          done: !!x.done, due: KEY_RE.test(x.due) ? x.due : '', time: TIME_RE.test(x.time) ? x.time : '',
+          color: TODO_COLORS.indexOf(x.color) >= 0 ? x.color : '', ink: TODO_COLORS.indexOf(x.ink) >= 0 ? x.ink : '',
+          icon: TODO_ICONS.indexOf(x.icon) >= 0 ? x.icon : '' }; });
     }
     if (Array.isArray(o.tasks)) { // migrate the removed Tasks card into todos
       o.tasks.forEach(function (x) {
         if (!isObj(x) || typeof x.text !== 'string' || !x.text.trim() || !KEY_RE.test(x.date)) return;
         var id = x.id != null ? String(x.id) : uid();
         if (s.todos.some(function (y) { return y.id === id; })) return;
-        s.todos.push({ id: id, text: x.text.slice(0, 120), done: !!x.done, due: x.date, time: TIME_RE.test(x.time) ? x.time : '' });
+        s.todos.push({ id: id, text: x.text.slice(0, 120), done: !!x.done, due: x.date, time: TIME_RE.test(x.time) ? x.time : '', color: '', ink: '', icon: '' });
       });
     }
     if (isObj(o.rew)) {
@@ -375,7 +401,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   }
 
   var S = load();
-  var ui = { month: null, msg: '', msgErr: false, backup: '', qdate: todayKey(), scrollTop: false, todoFilter: 'all' };
+  var ui = { month: null, msg: '', msgErr: false, backup: '', qdate: todayKey(), scrollTop: false, todoFilter: 'all', newStyle: { color: '', ink: '', icon: '' }, styleOpen: null };
   var undoStack = [];
   var charts = [];
 
@@ -581,6 +607,44 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     var n = new Date();
     return x.time < pad(n.getHours()) + ':' + pad(n.getMinutes());
   }
+  function todoEnd(x) { // deadline: the given time, or the end of the due day
+    var p = x.due.split('-').map(Number), h = x.time ? x.time.split(':').map(Number) : [23, 59];
+    return new Date(p[0], p[1] - 1, p[2], h[0], h[1], x.time ? 0 : 59).getTime();
+  }
+  function durText(ms) {
+    var s = Math.floor(Math.abs(ms) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    var u = function (n, k) { return n + ' ' + t(k); };
+    if (d > 0) return u(d, 'uD') + ' ' + u(h, 'uH');
+    if (h > 0) return u(h, 'uH') + ' ' + u(m, 'uM');
+    return u(m, 'uM') + ' ' + u(sec, 'uS');
+  }
+  function cdInfo(end) {
+    var ms = end - Date.now();
+    return { text: (ms >= 0 ? t('leftT') : t('overT')).replace('{t}', durText(ms)), cls: 'cd' + (ms < 0 ? ' over' : ms < 3600e3 ? ' soon' : '') };
+  }
+  function updateCountdowns() {
+    document.querySelectorAll('.cd[data-end]').forEach(function (el) {
+      var c = cdInfo(+el.getAttribute('data-end'));
+      if (el.textContent !== c.text) el.textContent = c.text;
+      if (el.className !== c.cls) el.className = c.cls;
+    });
+  }
+  function stylePicker(target, st) {
+    var names = t('colorNames');
+    function sw(kind, cls, vals, label) {
+      return '<span class="lbl">' + esc(label) + '</span><div class="sw ' + cls + '" role="group" aria-label="' + esc(label) + '">' +
+        '<button type="button" data-act="todoStyle" data-target="' + esc(target) + '" data-k="' + kind + '" data-v="" aria-pressed="' + !st[kind] +
+        '" aria-label="' + esc(label + ': ' + t('noneL')) + '" title="' + esc(t('noneL')) + '">⊘</button>' +
+        vals.map(function (v, i) {
+          var look = kind === 'color' ? ' style="background:' + v + '"' : kind === 'ink' ? ' style="color:' + v + '"' : '';
+          var name = kind === 'icon' ? v : (names[i] || v);
+          return '<button type="button" data-act="todoStyle" data-target="' + esc(target) + '" data-k="' + kind + '" data-v="' + esc(v) + '" aria-pressed="' +
+            (st[kind] === v) + '" aria-label="' + esc(label + ': ' + name) + '" title="' + esc(name) + '"' + look + '>' + (kind === 'color' ? '' : kind === 'ink' ? 'A' : esc(v)) + '</button>';
+        }).join('') + '</div>';
+    }
+    return '<div class="stylep">' + sw('color', 'col', TODO_COLORS, t('taskColor')) + sw('ink', 'ink', TODO_COLORS, t('inkColor')) +
+      sw('icon', 'shp', TODO_ICONS, t('shape')) + '</div>';
+  }
   function todosHTML() {
     var tk = todayKey(), f = ui.todoFilter;
     var active = S.todos.filter(function (x) { return !x.done; }).length;
@@ -598,11 +662,19 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     var list = rows.length ? '<ul class="list">' + rows.map(function (o) {
       var x = o.x, over = todoOverdue(x);
       var when = [x.due, x.time].filter(Boolean).join(' · ');
-      return '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="tcheck" data-act="togTodo" data-id="' + esc(x.id) +
+      var cd = '';
+      if (x.due && !x.done) { var end = todoEnd(x), c = cdInfo(end); cd = '<span class="' + c.cls + '" data-end="' + end + '">' + esc(c.text) + '</span>'; }
+      var open = ui.styleOpen === x.id;
+      return '<li class="todo' + (x.done ? ' done' : '') + (x.color ? ' tc' : '') + '"' + (x.color ? ' style="--tc:' + x.color + '"' : '') + '>' +
+        '<button type="button" class="tcheck" data-act="togTodo" data-id="' + esc(x.id) +
         '" aria-pressed="' + x.done + '" aria-label="' + esc(t('markTodo') + ': ' + x.text) + '">' + (x.done ? '★' : '') + '</button>' +
-        '<span class="tx">' + esc(x.text) + '</span>' +
-        (when ? '<span class="dt' + (over ? ' over' : '') + '"' + (over ? ' title="' + esc(t('overdueL')) + '"' : '') + '>' + esc(when) + '</span>' : '') +
-        '<button type="button" data-act="delTodo" data-id="' + esc(x.id) + '" aria-label="' + esc(t('del') + ': ' + x.text) + '">✕</button></li>';
+        (x.icon ? '<span class="ic" aria-hidden="true">' + esc(x.icon) + '</span>' : '') +
+        '<span class="tx"' + (x.ink ? ' style="color:' + x.ink + '"' : '') + '>' + esc(x.text) + '</span>' +
+        '<button type="button" data-act="styleTodo" data-id="' + esc(x.id) + '" aria-expanded="' + open + '" aria-label="' + esc(t('editStyle') + ': ' + x.text) + '">🎨</button>' +
+        '<button type="button" data-act="delTodo" data-id="' + esc(x.id) + '" aria-label="' + esc(t('del') + ': ' + x.text) + '">✕</button>' +
+        '<span class="meta">' + cd +
+        (when ? '<span class="dt' + (over ? ' over' : '') + '"' + (over ? ' title="' + esc(t('overdueL')) + '"' : '') + '>' + esc(when) + '</span>' : '') + '</span>' +
+        (open ? stylePicker(x.id, x) : '') + '</li>';
     }).join('') + '</ul>' : '<p class="empty">' + esc(t('noTodos')) + '</p>';
     return '<section class="card" aria-labelledby="tdT"><div class="todohead"><h3 id="tdT">✔️ ' + esc(t('todos')) + '</h3>' +
       '<span class="cnt" id="todoCnt">' + esc(t('remaining').replace('{n}', active)) + '</span></div>' +
@@ -610,6 +682,9 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       '<input type="date" id="todoDue" data-keep aria-label="' + esc(t('todoDue')) + '" title="' + esc(t('todoDue')) + '">' +
       '<input type="time" id="todoTime" data-keep aria-label="' + esc(t('todoTime')) + '" title="' + esc(t('todoTime')) + '">' +
       '<button type="button" class="primary" data-act="addTodo" aria-label="' + esc(t('addTodo')) + '">' + esc(t('add')) + '</button></div>' +
+      '<details class="newstyle" id="newStyleBox"' + (ui.newStyleOpen ? ' open' : '') + '><summary>' + esc(t('styleNew')) +
+      (ui.newStyle.icon ? ' ' + esc(ui.newStyle.icon) : '') + (ui.newStyle.color ? ' <span style="color:' + ui.newStyle.color + '">●</span>' : '') +
+      '</summary>' + stylePicker('new', ui.newStyle) + '</details>' +
       '<div class="seg" role="group" aria-label="' + esc(t('todoFilter')) + '">' + seg + '</div>' + list +
       (anyDone ? '<div class="row" style="margin-top:8px"><button type="button" data-act="clearTodos" aria-label="' + esc(t('clearDone')) + '">' + esc(t('clearDone')) + '</button></div>' : '') +
       '</section>';
@@ -774,7 +849,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     var id = 't' + Date.now();
     while (S.todos.some(function (x) { return x.id === id; })) id = 't' + (parseInt(id.slice(1), 10) + 1);
     pushUndo();
-    S.todos.push({ id: id, text: v, done: false, due: due, time: time });
+    S.todos.push({ id: id, text: v, done: false, due: due, time: time, color: ui.newStyle.color, ink: ui.newStyle.ink, icon: ui.newStyle.icon });
     el.value = ''; if (de) de.value = ''; if (te) te.value = '';
     save(); render();
     var ni = document.getElementById('todoIn'); if (ni) ni.focus({ preventScroll: true });
@@ -846,6 +921,13 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       case 'togGoal': S.goals.forEach(function (g) { if (g.id === el.getAttribute('data-id')) g.done = !g.done; }); save(); render(); break;
       case 'addTodo': addTodo(); break;
       case 'todoFilter': ui.todoFilter = el.getAttribute('data-f'); render(); break;
+      case 'styleTodo': var sid = el.getAttribute('data-id'); ui.styleOpen = ui.styleOpen === sid ? null : sid; render(); break;
+      case 'todoStyle':
+        var tg = el.getAttribute('data-target'), sk = el.getAttribute('data-k'), sv = el.getAttribute('data-v');
+        var okv = sv === '' || (sk === 'icon' ? TODO_ICONS : TODO_COLORS).indexOf(sv) >= 0;
+        if (!okv || ['color', 'ink', 'icon'].indexOf(sk) < 0) break;
+        if (tg === 'new') { ui.newStyle[sk] = sv; ui.newStyleOpen = true; render(); break; }
+        pushUndo(); S.todos.forEach(function (x) { if (x.id === tg) x[sk] = sv; }); save(); render(); break;
       case 'togTodo': pushUndo(); S.todos.forEach(function (x) { if (x.id === el.getAttribute('data-id')) x.done = !x.done; }); save(); render(); break;
       case 'delTodo': pushUndo(); var tdid = el.getAttribute('data-id'); S.todos = S.todos.filter(function (x) { return x.id !== tdid; }); save(); render(); break;
       case 'clearTodos': pushUndo(); S.todos = S.todos.filter(function (x) { return !x.done; }); save(); render(); break;
@@ -857,6 +939,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       case 'closeCel': closeCel(); break;
     }
   });
+  root.addEventListener('toggle', function (e) { if (e.target.id === 'newStyleBox') ui.newStyleOpen = e.target.open; }, true);
   root.addEventListener('change', function (e) {
     var el = e.target;
     if (el.id === 'langSel') { if (LANGS.indexOf(el.value) >= 0) { S.lang = el.value; save(); render(); } }
@@ -941,7 +1024,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   }
   var lastMin = '';
   setInterval(function () {
-    updateClock();
+    updateClock(); updateCountdowns();
     var m = todayKey() + '|' + S.todos.filter(todoOverdue).length;
     if (m !== lastMin) { // a to-do became overdue or the day changed: re-render, unless the user is busy
       var first = !lastMin; lastMin = m;
