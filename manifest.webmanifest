@@ -1,16 +1,26 @@
 {
+  "id": "./index.html",
   "name": "Habit Year — متتبع العادات اليومية - سنة كاملة",
   "short_name": "العادات",
+  "description": "تابع عاداتك اليومية ومهامك طوال السنة، مع المكافآت والإحصاءات، ويعمل بدون إنترنت.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./index.html#today",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "theme_color": "#3f7d3a",
   "background_color": "#f3f7ee",
+  "categories": ["productivity", "lifestyle", "health"],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "اليوم", "short_name": "اليوم", "url": "./index.html#today", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "المهام", "short_name": "المهام", "url": "./index.html#tasks", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "السنة", "short_name": "السنة", "url": "./index.html#year", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

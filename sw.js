@@ -1,5 +1,5 @@
 /* Habit Year service worker */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL_CACHE = 'habit-year-shell-' + VERSION;
 const RUNTIME_CACHE = 'habit-year-runtime-' + VERSION;
 const SHELL = [
@@ -8,12 +8,14 @@ const SHELL = [
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-180.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())
   );
 });
 
