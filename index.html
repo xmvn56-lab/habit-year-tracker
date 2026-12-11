@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متتبع العادات اليومية - سنة كاملة | Habit Year</title>
+<meta name="description" content="Habit Year — yearly daily habit tracker">
+<meta name="theme-color" content="#3f7d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العادات">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<style>
+:root{
+  --bg:#f3f7ee; --card:#ffffff; --ink:#1d2a1b; --muted:#5f6f5b; --line:#d9e3d2;
+  --accent:#3f7d3a; --accent-ink:#ffffff; --gold:#d49b00; --bad:#dc2626; --soft:#eef4e8;
+  --done:#e9f6e4; --miss:#fde8e8;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f150e; --card:#182117; --ink:#e6eee2; --muted:#9fb09a; --line:#2c3a2a;
+    --accent:#5fa357; --accent-ink:#0f150e; --gold:#f5c518; --bad:#f87171; --soft:#1f2b1d;
+    --done:#1f3a1c; --miss:#3a1d1d;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Roboto,sans-serif;
+  line-height:1.45;font-size:15px}
+#app{max-width:1100px;margin:0 auto;padding:12px 10px calc(24px + env(safe-area-inset-bottom))}
+h1{font-size:1.25rem;margin:4px 0 2px;color:var(--accent)}
+h2{font-size:1.08rem;margin:0}
+h3{font-size:1rem;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 10px;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:32px;min-width:32px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:4px 10px;cursor:pointer}
+button:hover{filter:brightness(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+select,input[type=text],input[type=date]{min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:4px 8px;max-width:100%}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls label{display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--muted)}
+.controls button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{flex:1 1 160px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.stat{background:var(--soft);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.2rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+/* year tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:900px){.tiles{grid-template-columns:repeat(6,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:2px solid var(--mc);border-radius:12px;
+  background:var(--card);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 16%,var(--card)),var(--card))}
+.tile .ti{font-size:1.5rem;line-height:1}
+.tile .tn{font-weight:600;color:var(--mc);font-size:.92rem}
+.tile .tp{font-weight:700;color:var(--mc)}
+/* month card */
+.month{border:2px solid var(--mc);background:var(--card);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 12%,var(--card)) 0,var(--card) 220px)}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mhead .micon{font-size:1.6rem}
+.mhead h2{color:var(--mc);flex:1}
+.mhead h2 small{color:var(--muted);font-weight:400}
+.mpct{font-weight:800;color:var(--mc);font-size:1.15rem;white-space:nowrap}
+.rewards{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:10px}
+.rbox{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;background:var(--card);display:flex;flex-direction:column;gap:3px;align-items:center}
+.rbox.mbox{border:2px solid var(--mc)}
+.rbox .rl{font-size:.78rem;color:var(--muted)}
+.rbox .rp{font-weight:700}
+.rbox .lock{font-size:.78rem;color:var(--muted)}
+.rbox button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1d1600}
+.hpcts{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.chip{white-space:nowrap;background:var(--soft);border-radius:99px;padding:3px 10px;font-size:.82rem;border:1px solid var(--line)}
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+table.grid{border-collapse:separate;border-spacing:2px;user-select:none;-webkit-user-select:none}
+.grid th,.grid td{padding:0;text-align:center}
+.grid th.hname,.grid th.corner{position:sticky;inset-inline-start:0;z-index:1;background:var(--card);text-align:start;padding:0 6px;
+  max-width:120px;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem;font-weight:600}
+.grid .dbtn{width:32px;padding:0;font-size:.78rem;background:var(--card)}
+.grid .dbtn.today{background:var(--gold);color:#1d1600;border-color:var(--gold)}
+.cell{width:32px;height:32px;padding:0;font-size:1rem;line-height:1;background:var(--card);touch-action:manipulation}
+.paint .cell{touch-action:none}
+.cell.s1{background:var(--done);color:var(--gold);border-color:var(--accent)}
+.cell.s-1{background:var(--miss);color:var(--bad);border-color:var(--bad)}
+.grid tfoot td{font-size:.68rem;color:var(--muted);height:30px;white-space:nowrap}
+.grid tfoot td.hi{color:var(--accent);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:2px;height:60px;padding:4px;background:var(--soft);border-radius:10px;margin-bottom:8px}
+.bars i{flex:1;background:var(--mc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.bars i.hi{background:var(--gold);opacity:1}
+.chartbox{position:relative;height:200px}
+.nochart{color:var(--muted);font-size:.85rem;text-align:center;padding:20px 0}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.list li .tx{flex:1;overflow-wrap:anywhere}
+.list li .dt{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.list li.done .tx{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.quote blockquote{margin:10px 0 4px;font-size:1.05rem}
+.quote .orig{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.2rem;direction:rtl;text-align:right;margin:6px 0;color:var(--accent)}
+.quote .src{color:var(--muted);font-size:.85rem}
+textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;direction:ltr;text-align:left}
+.msg{font-size:.88rem;margin:6px 0 0;color:var(--accent)}
+.msg.err{color:var(--bad)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.filelbl{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px dashed var(--line);border-radius:9px;cursor:pointer}
+/* celebration */
+#cel{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#cel[hidden]{display:none}
+#cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celbox{position:relative;z-index:1;background:var(--card);border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;border:3px solid var(--gold)}
+.burst{width:140px;height:140px;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
+.burst .rays{transform-origin:50% 50%;animation:spin 6s linear infinite}
+@keyframes pop{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div id="root">
+  <main id="app" aria-live="off"></main>
+  <div id="cel" hidden data-act="closeCel" role="dialog" aria-modal="true" aria-labelledby="celTitle"></div>
+</div>
+<noscript>This app needs JavaScript.</noscript>
+<script>
+'use strict';
+(function () {
+  var KEY = 'habit-tracker-yearly-v1';
+  var REWARD_AT = 85;
+  var LANGS = ['ar', 'en', 'fr', 'es'];
+  var ICONS = ['❄️','💝','🌱','🌷','☀️','🏖️','🍉','🌻','🍂','🎃','🍁','🎄'];
+  var THEMES = ['#38bdf8','#f472b6','#4ade80','#fb7185','#facc15','#22d3ee','#f97316','#fbbf24','#d97706','#a855f7','#b45309','#16a34a'];
+  var BASE_YEARS = [2026, 2027, 2028];
+
+  var DEF = {
+    lang: 'ar',
+    year: 2027,
+    habits: [
+      { id: 'h1', name: 'صلاة الفجر في وقتها' },
+      { id: 'h2', name: 'قراءة ١٠ صفحات' },
+      { id: 'h3', name: 'رياضة ٢٠ دقيقة' },
+      { id: 'h4', name: 'شرب ٨ أكواب ماء' }
+    ],
+    days: {},
+    ach: [],
+    goals: [],
+    rew: {},
+    paint: true
+  };
+
+  /* ---------- i18n ---------- */
+  var I18N = {
+    en: {
+      title: 'Habit Year', subtitle: 'Your daily habit tracker for a whole year',
+      lang: 'Language', year: 'Year', paint: 'Drag to select', undo: 'Undo',
+      back: '← Back to year', yearProgress: 'Year progress', elapsed: 'Days elapsed',
+      doneRate: 'Done rate (elapsed days)', week: 'Week', month: 'Month',
+      lockAt: '🔒 at 85%', claim: '🎁 Claim', claimed: '🎁 Claimed',
+      habits: 'Habits', habitPh: 'New habit…', add: 'Add', del: 'Delete',
+      noHabits: 'No habits yet. Add one below.', ach: 'Achievements', achPh: 'What did you achieve?',
+      noAch: 'No achievements yet.', goals: 'Goals', goalPh: 'New goal…', noGoals: 'No goals yet.',
+      quote: 'Quote of the day', date: 'Date', xp: 'XP', level: 'Level', streak: 'Day streak',
+      nextLevel: 'to next level', totalDone: 'Done cells',
+      backup: 'Backup', show: 'Show data', copy: 'Copy', import: 'Import', saveFile: 'Save file',
+      loadFile: 'Load file', copied: 'Copied to clipboard.', copyFail: 'Copy failed. Select the text and copy it manually.',
+      imported: 'Data imported.', importErr: 'Invalid data: please paste valid backup JSON.', nothing: 'Nothing to import.',
+      celTitle: 'Amazing day!', celText: 'You reached 85% of your habits today. Keep going!', close: 'Close',
+      done: 'done', missed: 'missed', notSet: 'not set', toggleDay: 'Toggle all habits for',
+      balance: 'Running balance', perHabit: 'Habits this month', dayPctLbl: 'Day %', habit: 'Habit',
+      open: 'Open', confirmDel: 'Delete this habit and its history?', chartOff: 'Chart unavailable offline.',
+      yearTiles: 'Months', markGoal: 'Mark goal'
+    },
+    ar: {
+      title: 'متتبع العادات اليومية - سنة كاملة', subtitle: 'تابع عاداتك يوميًا طوال السنة',
+      lang: 'اللغة', year: 'السنة', paint: 'التحديد بالسحب', undo: 'تراجع',
+      back: '→ العودة إلى السنة', yearProgress: 'تقدّم السنة', elapsed: 'الأيام المنقضية',
+      doneRate: 'نسبة الإنجاز (الأيام المنقضية)', week: 'الأسبوع', month: 'الشهر',
+      lockAt: '🔒 عند 85%', claim: '🎁 استلم', claimed: '🎁 تم الاستلام',
+      habits: 'العادات', habitPh: 'عادة جديدة…', add: 'إضافة', del: 'حذف',
+      noHabits: 'لا توجد عادات بعد. أضف عادة بالأسفل.', ach: 'الإنجازات', achPh: 'ماذا أنجزت؟',
+      noAch: 'لا توجد إنجازات بعد.', goals: 'الأهداف', goalPh: 'هدف جديد…', noGoals: 'لا توجد أهداف بعد.',
+      quote: 'اقتباس اليوم', date: 'التاريخ', xp: 'نقاط الخبرة', level: 'المستوى', streak: 'سلسلة الأيام',
+      nextLevel: 'للمستوى التالي', totalDone: 'الخانات المنجزة',
+      backup: 'النسخ الاحتياطي', show: 'عرض البيانات', copy: 'نسخ', import: 'استيراد', saveFile: 'حفظ ملف',
+      loadFile: 'تحميل ملف', copied: 'تم النسخ.', copyFail: 'تعذّر النسخ. حدّد النص وانسخه يدويًا.',
+      imported: 'تم استيراد البيانات.', importErr: 'بيانات غير صالحة: الصق نسخة JSON صحيحة.', nothing: 'لا يوجد ما يُستورد.',
+      celTitle: 'يوم رائع!', celText: 'وصلت إلى 85% من عاداتك اليوم. استمر!', close: 'إغلاق',
+      done: 'منجز', missed: 'فائت', notSet: 'غير محدد', toggleDay: 'تبديل كل العادات ليوم',
+      balance: 'الرصيد التراكمي', perHabit: 'العادات هذا الشهر', dayPctLbl: '% اليوم', habit: 'العادة',
+      open: 'فتح', confirmDel: 'حذف هذه العادة وسجلها؟', chartOff: 'الرسم البياني غير متاح دون اتصال.',
+      yearTiles: 'الأشهر', markGoal: 'تعليم الهدف'
+    },
+    fr: {
+      title: 'Habit Year', subtitle: 'Votre suivi d’habitudes quotidien pour toute l’année',
+      lang: 'Langue', year: 'Année', paint: 'Glisser pour cocher', undo: 'Annuler',
+      back: '← Retour à l’année', yearProgress: 'Progression de l’année', elapsed: 'Jours écoulés',
+      doneRate: 'Taux de réussite (jours écoulés)', week: 'Semaine', month: 'Mois',
+      lockAt: '🔒 à 85 %', claim: '🎁 Réclamer', claimed: '🎁 Réclamé',
+      habits: 'Habitudes', habitPh: 'Nouvelle habitude…', add: 'Ajouter', del: 'Supprimer',
+      noHabits: 'Aucune habitude. Ajoutez-en une ci-dessous.', ach: 'Réussites', achPh: 'Qu’avez-vous accompli ?',
+      noAch: 'Aucune réussite pour l’instant.', goals: 'Objectifs', goalPh: 'Nouvel objectif…', noGoals: 'Aucun objectif pour l’instant.',
+      quote: 'Citation du jour', date: 'Date', xp: 'XP', level: 'Niveau', streak: 'Série de jours',
+      nextLevel: 'avant le niveau suivant', totalDone: 'Cases réussies',
+      backup: 'Sauvegarde', show: 'Afficher les données', copy: 'Copier', import: 'Importer', saveFile: 'Enregistrer',
+      loadFile: 'Charger un fichier', copied: 'Copié.', copyFail: 'Échec de la copie. Sélectionnez le texte et copiez-le.',
+      imported: 'Données importées.', importErr: 'Données invalides : collez un JSON de sauvegarde valide.', nothing: 'Rien à importer.',
+      celTitle: 'Journée géniale !', celText: 'Vous avez atteint 85 % de vos habitudes aujourd’hui. Continuez !', close: 'Fermer',
+      done: 'fait', missed: 'manqué', notSet: 'non défini', toggleDay: 'Basculer toutes les habitudes du',
+      balance: 'Solde cumulé', perHabit: 'Habitudes ce mois-ci', dayPctLbl: '% du jour', habit: 'Habitude',
+      open: 'Ouvrir', confirmDel: 'Supprimer cette habitude et son historique ?', chartOff: 'Graphique indisponible hors ligne.',
+      yearTiles: 'Mois', markGoal: 'Cocher l’objectif'
+    },
+    es: {
+      title: 'Habit Year', subtitle: 'Tu registro diario de hábitos para todo el año',
+      lang: 'Idioma', year: 'Año', paint: 'Arrastrar para marcar', undo: 'Deshacer',
+      back: '← Volver al año', yearProgress: 'Progreso del año', elapsed: 'Días transcurridos',
+      doneRate: 'Tasa de cumplimiento (días transcurridos)', week: 'Semana', month: 'Mes',
+      lockAt: '🔒 al 85 %', claim: '🎁 Reclamar', claimed: '🎁 Reclamado',
+      habits: 'Hábitos', habitPh: 'Nuevo hábito…', add: 'Añadir', del: 'Eliminar',
+      noHabits: 'Aún no hay hábitos. Añade uno abajo.', ach: 'Logros', achPh: '¿Qué lograste?',
+      noAch: 'Aún no hay logros.', goals: 'Metas', goalPh: 'Nueva meta…', noGoals: 'Aún no hay metas.',
+      quote: 'Cita del día', date: 'Fecha', xp: 'XP', level: 'Nivel', streak: 'Racha de días',
+      nextLevel: 'para el siguiente nivel', totalDone: 'Casillas cumplidas',
+      backup: 'Copia de seguridad', show: 'Mostrar datos', copy: 'Copiar', import: 'Importar', saveFile: 'Guardar archivo',
+      loadFile: 'Cargar archivo', copied: 'Copiado.', copyFail: 'No se pudo copiar. Selecciona el texto y cópialo manualmente.',
+      imported: 'Datos importados.', importErr: 'Datos no válidos: pega un JSON de copia válido.', nothing: 'Nada que importar.',
+      celTitle: '¡Día increíble!', celText: 'Alcanzaste el 85 % de tus hábitos hoy. ¡Sigue así!', close: 'Cerrar',
+      done: 'hecho', missed: 'fallado', notSet: 'sin marcar', toggleDay: 'Alternar todos los hábitos del',
+      balance: 'Balance acumulado', perHabit: 'Hábitos este mes', dayPctLbl: '% del día', habit: 'Hábito',
+      open: 'Abrir', confirmDel: '¿Eliminar este hábito y su historial?', chartOff: 'Gráfico no disponible sin conexión.',
+      yearTiles: 'Meses', markGoal: 'Marcar meta'
+    }
+  };
+
+  /* Quotes: t = translation per language, orig = Arabic original (Quran / hadith), src = source line */
+  var QUOTES = [
+    { orig: 'إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ',
+      t: { en: 'Indeed, Allah will not change the condition of a people until they change what is in themselves.',
+           fr: 'Dieu ne modifie point l’état d’un peuple tant que celui-ci ne change pas ce qui est en lui-même.',
+           es: 'Dios no cambia la situación de un pueblo hasta que este cambia lo que hay en sí mismo.' },
+      src: { ar: 'سورة الرعد، الآية 11', en: 'Quran, Ar-Ra‘d 13:11', fr: 'Coran, Ar-Ra‘d 13:11', es: 'Corán, Ar-Ra‘d 13:11' } },
+    { orig: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',
+      t: { en: 'For indeed, with hardship comes ease.', fr: 'À côté de la difficulté est, certes, une facilité.', es: 'Ciertamente, junto a la dificultad hay facilidad.' },
+      src: { ar: 'سورة الشرح، الآية 5', en: 'Quran, Ash-Sharh 94:5', fr: 'Coran, Ash-Sharh 94:5', es: 'Corán, Ash-Sharh 94:5' } },
+    { orig: 'وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ',
+      t: { en: 'And that there is not for man except that for which he strives.', fr: 'Et qu’en vérité, l’homme n’obtient que le fruit de ses efforts.', es: 'Y que el ser humano no obtendrá sino aquello por lo que se esfuerce.' },
+      src: { ar: 'سورة النجم، الآية 39', en: 'Quran, An-Najm 53:39', fr: 'Coran, An-Najm 53:39', es: 'Corán, An-Najm 53:39' } },
+    { orig: 'وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ',
+      t: { en: 'And do not despair of relief from Allah.', fr: 'Et ne désespérez pas de la miséricorde de Dieu.', es: 'Y no desesperéis de la misericordia de Dios.' },
+      src: { ar: 'سورة يوسف، الآية 87', en: 'Quran, Yusuf 12:87', fr: 'Coran, Yusuf 12:87', es: 'Corán, Yusuf 12:87' } },
+    { orig: 'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+      t: { en: 'The most beloved deeds to Allah are the most consistent, even if small.', fr: 'Les œuvres les plus aimées de Dieu sont les plus constantes, même si elles sont peu nombreuses.', es: 'Las obras más amadas por Dios son las más constantes, aunque sean pequeñas.' },
+      src: { ar: 'حديث شريف – صحيح البخاري ومسلم', en: 'Hadith – Sahih al-Bukhari and Muslim', fr: 'Hadith – Sahih al-Bukhari et Muslim', es: 'Hadiz – Sahih al-Bujari y Muslim' } },
+    { t: { ar: 'رحلة الألف ميل تبدأ بخطوة واحدة.', en: 'A journey of a thousand miles begins with a single step.', fr: 'Un voyage de mille lieues commence par un seul pas.', es: 'Un viaje de mil millas comienza con un solo paso.' },
+      src: { ar: 'لاوتزو، تاو تي تشينغ', en: 'Laozi, Tao Te Ching', fr: 'Lao-tseu, Tao Te King', es: 'Lao-Tse, Tao Te Ching' } },
+    { t: { ar: 'من جدّ وجد، ومن زرع حصد.', en: 'Whoever strives shall find; whoever sows shall reap.', fr: 'Qui persévère trouve ; qui sème récolte.', es: 'Quien se esfuerza encuentra; quien siembra cosecha.' },
+      src: { ar: 'مثل عربي', en: 'Arabic proverb', fr: 'Proverbe arabe', es: 'Proverbio árabe' } },
+    { t: { ar: 'نحن ما نفعله بشكل متكرر؛ فالتميّز ليس فعلًا بل عادة.', en: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.', fr: 'Nous sommes ce que nous faisons de manière répétée. L’excellence n’est donc pas un acte, mais une habitude.', es: 'Somos lo que hacemos repetidamente. La excelencia, entonces, no es un acto, sino un hábito.' },
+      src: { ar: 'ويل ديورانت، في تلخيصه لأرسطو', en: 'Will Durant, summarizing Aristotle', fr: 'Will Durant, résumant Aristote', es: 'Will Durant, resumiendo a Aristóteles' } },
+    { t: { ar: 'قليل دائم خير من كثير منقطع.', en: 'A little that lasts is better than a lot that stops.', fr: 'Peu mais durable vaut mieux que beaucoup mais interrompu.', es: 'Poco y constante es mejor que mucho e interrumpido.' },
+      src: { ar: 'حكمة عربية', en: 'Arabic saying', fr: 'Maxime arabe', es: 'Máxima árabe' } },
+    { t: { ar: 'روما لم تُبنَ في يوم واحد.', en: 'Rome wasn’t built in a day.', fr: 'Rome ne s’est pas faite en un jour.', es: 'Roma no se construyó en un día.' },
+      src: { ar: 'مثل أوروبي', en: 'Proverb', fr: 'Proverbe', es: 'Proverbio' } }
+  ];
+
+  /* ---------- helpers ---------- */
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function t(key) {
+    var L = I18N[S.lang] || I18N.en;
+    return (L[key] != null) ? L[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dkey(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+  function keyOf(dt) { return dkey(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
+  function dim(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function todayKey() { return keyOf(new Date()); }
+  function parseKey(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function isObj(o) { return o != null && typeof o === 'object' && !Array.isArray(o); }
+  var KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- state ---------- */
+  function sanitize(o) {
+    var s = clone(DEF);
+    if (!isObj(o)) return s;
+    if (LANGS.indexOf(o.lang) >= 0) s.lang = o.lang;
+    var y = parseInt(o.year, 10);
+    if (y >= 1900 && y <= 2200) s.year = y;
+    if (Array.isArray(o.habits)) {
+      s.habits = o.habits.filter(function (h) { return isObj(h) && h.id != null && typeof h.name === 'string'; })
+        .map(function (h) { return { id: String(h.id), name: h.name }; });
+    }
+    if (isObj(o.days)) {
+      s.days = {};
+      Object.keys(o.days).forEach(function (k) {
+        var v = o.days[k];
+        if (!KEY_RE.test(k) || !isObj(v)) return;
+        var e = {}, any = false;
+        Object.keys(v).forEach(function (h) { if (v[h] === 1 || v[h] === -1) { e[h] = v[h]; any = true; } });
+        if (any) s.days[k] = e;
+      });
+    }
+    if (Array.isArray(o.ach)) {
+      s.ach = o.ach.filter(function (a) { return isObj(a) && typeof a.text === 'string' && KEY_RE.test(a.date); })
+        .map(function (a) { return { date: a.date, text: a.text }; });
+    }
+    if (Array.isArray(o.goals)) {
+      s.goals = o.goals.filter(function (g) { return isObj(g) && typeof g.text === 'string'; })
+        .map(function (g) { return { id: g.id != null ? String(g.id) : uid(), text: g.text, done: !!g.done }; });
+    }
+    if (isObj(o.rew)) {
+      s.rew = {};
+      Object.keys(o.rew).forEach(function (k) { if (o.rew[k] === true) s.rew[k] = true; });
+    }
+    if (typeof o.paint === 'boolean') s.paint = o.paint;
+    return s;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return sanitize(Object.assign(clone(DEF), JSON.parse(raw)));
+    } catch (e) { /* ignore */ }
+    return clone(DEF);
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
+  }
+
+  var S = load();
+  var ui = { month: null, msg: '', msgErr: false, backup: '', qdate: todayKey(), scrollTop: false };
+  var undoStack = [];
+  var charts = [];
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify(S));
+    if (undoStack.length > 100) undoStack.shift();
+  }
+  function undo() {
+    if (!undoStack.length) return;
+    var prev = sanitize(JSON.parse(undoStack.pop()));
+    // keep current UI preferences, restore data
+    prev.lang = S.lang; prev.year = S.year; prev.paint = S.paint;
+    S = prev; save(); render();
+  }
+
+  /* ---------- computations ---------- */
+  function val(k, h) { return (S.days[k] && S.days[k][h]) || 0; }
+  function setVal(k, h, v) {
+    if (v === 0) {
+      if (S.days[k]) { delete S.days[k][h]; if (!Object.keys(S.days[k]).length) delete S.days[k]; }
+    } else {
+      (S.days[k] || (S.days[k] = {}))[h] = v;
+    }
+  }
+  function dayDone(k) {
+    var e = S.days[k]; if (!e) return 0;
+    var n = 0; for (var i = 0; i < S.habits.length; i++) if (e[S.habits[i].id] === 1) n++;
+    return n;
+  }
+  function dayPct(k) { return S.habits.length ? Math.round(dayDone(k) / S.habits.length * 100) : 0; }
+  function rangePct(y, m, a, b) {
+    var H = S.habits.length; if (!H) return 0;
+    var n = 0; for (var d = a; d <= b; d++) n += dayDone(dkey(y, m, d));
+    return Math.round(n / (H * (b - a + 1)) * 100);
+  }
+  function monthPct(m) { return rangePct(S.year, m, 1, dim(S.year, m)); }
+  function habitMonthPct(h, m) {
+    var n = dim(S.year, m), c = 0;
+    for (var d = 1; d <= n; d++) if (val(dkey(S.year, m, d), h) === 1) c++;
+    return Math.round(c / n * 100);
+  }
+  function weekRanges(m) { return [[1, 7], [8, 14], [15, 21], [22, dim(S.year, m)]]; }
+  function monthEmoji(p) { return p >= 85 ? '🥇' : p >= 60 ? '😊' : p >= 30 ? '😐' : '😞'; }
+  function monthName(m) {
+    try { return new Intl.DateTimeFormat(S.lang, { month: 'long' }).format(new Date(2020, m, 1)); }
+    catch (e) { return String(m + 1); }
+  }
+  function longDate(k) {
+    try { return new Intl.DateTimeFormat(S.lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(parseKey(k)); }
+    catch (e) { return k; }
+  }
+  function xpInfo() {
+    var done = 0, good = 0;
+    Object.keys(S.days).forEach(function (k) { done += dayDone(k); if (dayPct(k) >= REWARD_AT) good++; });
+    var gdone = S.goals.filter(function (g) { return g.done; }).length;
+    var xp = done * 10 + good * 50 + S.ach.length * 20 + gdone * 100;
+    return { xp: xp, level: Math.floor(xp / 200) + 1, rem: xp % 200, done: done };
+  }
+  function streak() {
+    var n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    if (!S.days[keyOf(d)]) d.setDate(d.getDate() - 1); // today empty -> start from yesterday
+    var c = 0;
+    while (dayPct(keyOf(d)) >= REWARD_AT) { c++; d.setDate(d.getDate() - 1); }
+    return c;
+  }
+  function yearProgress() {
+    var y = S.year, total = (new Date(y, 11, 31) - new Date(y, 0, 1)) / 864e5 + 1;
+    var now = new Date(), elapsed;
+    if (y < now.getFullYear()) elapsed = total;
+    else if (y > now.getFullYear()) elapsed = 0;
+    else elapsed = Math.round((new Date(y, now.getMonth(), now.getDate()) - new Date(y, 0, 1)) / 864e5) + 1;
+    var done = 0, d = new Date(y, 0, 1);
+    for (var i = 0; i < elapsed; i++) { done += dayDone(keyOf(d)); d.setDate(d.getDate() + 1); }
+    var cells = elapsed * S.habits.length;
+    return { total: total, elapsed: elapsed, pct: cells ? Math.round(done / cells * 100) : 0 };
+  }
+  function pctMap(keys) { var o = {}; keys.forEach(function (k) { o[k] = dayPct(k); }); return o; }
+  function crossed(before) {
+    return Object.keys(before).some(function (k) { return before[k] < REWARD_AT && dayPct(k) >= REWARD_AT; });
+  }
+  function monthKeys(m) { var a = []; for (var d = 1, n = dim(S.year, m); d <= n; d++) a.push(dkey(S.year, m, d)); return a; }
+
+  /* ---------- views ---------- */
+  function stateLabel(v) { return v === 1 ? t('done') : v === -1 ? t('missed') : t('notSet'); }
+  function cellHTML(h, k) {
+    var v = val(k, h.id);
+    return '<button type="button" class="cell s' + v + '" data-act="cell" data-h="' + esc(h.id) + '" data-d="' + k + '" aria-label="' +
+      esc(h.name + ' — ' + longDate(k) + ' — ' + stateLabel(v)) + '">' + (v === 1 ? '★' : v === -1 ? '✕' : '') + '</button>';
+  }
+  function rewardBox(label, pct, key, isMonth) {
+    var body;
+    if (pct >= REWARD_AT) {
+      var on = !!S.rew[key];
+      body = '<button type="button" data-act="rew" data-k="' + esc(key) + '" aria-pressed="' + on + '">' + (on ? t('claimed') : t('claim')) + '</button>';
+    } else {
+      body = '<span class="lock">' + esc(t('lockAt')) + '</span>';
+    }
+    return '<div class="rbox' + (isMonth ? ' mbox' : '') + '"><span class="rl">' + esc(label) + '</span><span class="rp">' + pct + '%</span>' + body + '</div>';
+  }
+  function headerHTML() {
+    return '<header><h1>' + esc(t('title')) + '</h1><p class="sub">' + esc(t('subtitle')) + '</p></header>';
+  }
+  function controlsHTML() {
+    var years = BASE_YEARS.slice(); if (years.indexOf(S.year) < 0) { years.push(S.year); years.sort(); }
+    var langNames = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español' };
+    return '<section class="card controls" aria-label="controls">' +
+      '<label>' + esc(t('lang')) + ' <select id="langSel">' + LANGS.map(function (l) {
+        return '<option value="' + l + '"' + (l === S.lang ? ' selected' : '') + '>' + langNames[l] + '</option>'; }).join('') + '</select></label>' +
+      '<label>' + esc(t('year')) + ' <select id="yearSel">' + years.map(function (y) {
+        return '<option value="' + y + '"' + (y === S.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+      '<button type="button" data-act="paint" aria-pressed="' + S.paint + '">🖌️ ' + esc(t('paint')) + '</button>' +
+      '<button type="button" data-act="undo" id="undoBtn"' + (undoStack.length ? '' : ' disabled') + '>↶ ' + esc(t('undo')) + '</button>' +
+      '</section>';
+  }
+  function yearViewHTML() {
+    var yp = yearProgress();
+    var tiles = '';
+    for (var m = 0; m < 12; m++) {
+      var p = monthPct(m);
+      tiles += '<button type="button" class="tile" style="--mc:' + THEMES[m] + '" data-act="open" data-m="' + m + '" aria-label="' +
+        esc(t('open') + ' ' + monthName(m) + ' ' + S.year + ' — ' + p + '%') + '"><span class="ti" aria-hidden="true">' + ICONS[m] +
+        '</span><span class="tn">' + esc(monthName(m)) + '</span><span class="tp">' + p + '%</span></button>';
+    }
+    return '<section class="card" aria-labelledby="ypT"><h3 id="ypT">' + esc(t('yearProgress')) + ' ' + S.year + '</h3>' +
+      '<div class="stats"><div class="stat"><b>' + yp.elapsed + ' / ' + yp.total + '</b><span>' + esc(t('elapsed')) + '</span></div>' +
+      '<div class="stat"><b>' + yp.pct + '%</b><span>' + esc(t('doneRate')) + '</span></div></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(yp.elapsed / yp.total * 100) +
+      '"><i style="width:' + (yp.elapsed / yp.total * 100).toFixed(1) + '%"></i></div></section>' +
+      '<section class="card" aria-label="' + esc(t('yearTiles')) + '"><div class="tiles">' + tiles + '</div></section>';
+  }
+  function monthHTML(m) {
+    var y = S.year, n = dim(y, m), p = monthPct(m), tk = todayKey(), keys = monthKeys(m);
+    var weeks = weekRanges(m).map(function (r, i) {
+      return rewardBox(t('week') + ' ' + (i + 1) + ' (' + r[0] + '–' + r[1] + ')', rangePct(y, m, r[0], r[1]), 'M' + m + '-' + i, false);
+    }).join('');
+    var chips = S.habits.map(function (h) {
+      return '<span class="chip">' + esc(h.name) + ': <b>' + habitMonthPct(h.id, m) + '%</b></span>';
+    }).join('');
+    var head = '<tr><th class="corner" scope="col">' + esc(t('habit')) + '</th>' + keys.map(function (k, i) {
+      return '<th scope="col"><button type="button" class="dbtn' + (k === tk ? ' today' : '') + '" data-act="day" data-d="' + k +
+        '" aria-label="' + esc(t('toggleDay') + ' ' + longDate(k)) + '">' + (i + 1) + '</button></th>';
+    }).join('') + '</tr>';
+    var body = S.habits.map(function (h) {
+      return '<tr><th class="hname" scope="row" title="' + esc(h.name) + '">' + esc(h.name) + '</th>' +
+        keys.map(function (k) { return '<td>' + cellHTML(h, k) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var foot = '<tr><th class="corner" scope="row">' + esc(t('dayPctLbl')) + '</th>' + keys.map(function (k) {
+      var dp = dayPct(k);
+      return '<td class="' + (dp >= REWARD_AT ? 'hi' : '') + '">' + dp + (dp >= REWARD_AT ? '⭐' : '') + '</td>';
+    }).join('') + '</tr>';
+    var bars = keys.map(function (k, i) {
+      var dp = dayPct(k);
+      return '<i class="' + (dp >= REWARD_AT ? 'hi' : '') + '" style="height:' + Math.max(dp, 2) + '%" title="' + (i + 1) + ': ' + dp + '%"></i>';
+    }).join('');
+    return '<button type="button" data-act="back" style="margin-bottom:10px">' + esc(t('back')) + '</button>' +
+      '<section class="card month" id="month' + m + '" style="--mc:' + THEMES[m] + '" aria-labelledby="mT' + m + '">' +
+      '<div class="mhead"><span class="micon" aria-hidden="true">' + ICONS[m] + '</span><h2 id="mT' + m + '">' + esc(monthName(m)) +
+      ' <small>' + y + '</small></h2><span class="mpct">' + monthEmoji(p) + ' ' + p + '%</span></div>' +
+      '<div class="rewards">' + weeks + rewardBox(t('month'), p, 'm' + m, true) + '</div>' +
+      (chips ? '<div class="hpcts" aria-label="' + esc(t('perHabit')) + '">' + chips + '</div>' : '<p class="empty">' + esc(t('noHabits')) + '</p>') +
+      '<div class="gridwrap" data-hs="g' + m + '"><table class="grid"><thead>' + head + '</thead><tbody>' + body + '</tbody><tfoot>' + foot + '</tfoot></table></div>' +
+      '<div class="bars" aria-hidden="true">' + bars + '</div>' +
+      '<div class="chartbox">' + (typeof Chart === 'undefined' ? '<p class="nochart">' + esc(t('chartOff')) + '</p>' :
+        '<canvas id="chart' + m + '" aria-label="' + esc(t('balance')) + '" role="img"></canvas>') + '</div>' +
+      '</section>';
+  }
+  function statsHTML() {
+    var x = xpInfo();
+    return '<section class="card" aria-labelledby="xpT"><h3 id="xpT">⭐ ' + esc(t('level')) + ' ' + x.level + '</h3>' +
+      '<div class="stats"><div class="stat"><b>' + x.xp + '</b><span>' + esc(t('xp')) + '</span></div>' +
+      '<div class="stat"><b>🔥 ' + streak() + '</b><span>' + esc(t('streak')) + '</span></div>' +
+      '<div class="stat"><b>' + x.done + '</b><span>' + esc(t('totalDone')) + '</span></div></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="200" aria-valuenow="' + x.rem + '"><i style="width:' + (x.rem / 2) + '%"></i></div>' +
+      '<p class="sub" style="margin:4px 0 0">' + x.rem + ' / 200 — ' + (200 - x.rem) + ' ' + esc(t('nextLevel')) + '</p></section>';
+  }
+  function habitsHTML() {
+    var list = S.habits.length ? '<ul class="list">' + S.habits.map(function (h) {
+      return '<li><span class="tx">' + esc(h.name) + '</span><button type="button" data-act="delHabit" data-id="' + esc(h.id) +
+        '" aria-label="' + esc(t('del') + ' ' + h.name) + '">🗑️</button></li>';
+    }).join('') + '</ul>' : '<p class="empty">' + esc(t('noHabits')) + '</p>';
+    return '<section class="card" aria-labelledby="hT"><h3 id="hT">' + esc(t('habits')) + '</h3>' +
+      '<div class="row"><input type="text" id="habitIn" data-keep maxlength="80" placeholder="' + esc(t('habitPh')) + '" aria-label="' + esc(t('habitPh')) + '">' +
+      '<button type="button" class="primary" data-act="addHabit">' + esc(t('add')) + '</button></div>' + list + '</section>';
+  }
+  function achHTML() {
+    var items = S.ach.map(function (a, i) { return { a: a, i: i }; })
+      .sort(function (p, q) { return p.a.date < q.a.date ? 1 : p.a.date > q.a.date ? -1 : q.i - p.i; });
+    var list = items.length ? '<ul class="list">' + items.map(function (o) {
+      return '<li><span class="tx">🏆 ' + esc(o.a.text) + '</span><span class="dt">' + esc(o.a.date) + '</span>' +
+        '<button type="button" data-act="delAch" data-i="' + o.i + '" aria-label="' + esc(t('del') + ' ' + o.a.text) + '">🗑️</button></li>';
+    }).join('') + '</ul>' : '<p class="empty">' + esc(t('noAch')) + '</p>';
+    return '<section class="card" aria-labelledby="aT"><h3 id="aT">' + esc(t('ach')) + '</h3>' +
+      '<div class="row"><input type="text" id="achIn" data-keep maxlength="200" placeholder="' + esc(t('achPh')) + '" aria-label="' + esc(t('achPh')) + '">' +
+      '<button type="button" class="primary" data-act="addAch">' + esc(t('add')) + '</button></div>' + list + '</section>';
+  }
+  function goalsHTML() {
+    var list = S.goals.length ? '<ul class="list">' + S.goals.map(function (g) {
+      return '<li class="' + (g.done ? 'done' : '') + '"><button type="button" data-act="togGoal" data-id="' + esc(g.id) + '" role="checkbox" aria-checked="' + g.done +
+        '" aria-label="' + esc(t('markGoal') + ' ' + g.text) + '">' + (g.done ? '✅' : '⬜') + '</button><span class="tx">' + esc(g.text) + '</span>' +
+        '<button type="button" data-act="delGoal" data-id="' + esc(g.id) + '" aria-label="' + esc(t('del') + ' ' + g.text) + '">🗑️</button></li>';
+    }).join('') + '</ul>' : '<p class="empty">' + esc(t('noGoals')) + '</p>';
+    return '<section class="card" aria-labelledby="gT"><h3 id="gT">' + esc(t('goals')) + '</h3>' +
+      '<div class="row"><input type="text" id="goalIn" data-keep maxlength="200" placeholder="' + esc(t('goalPh')) + '" aria-label="' + esc(t('goalPh')) + '">' +
+      '<button type="button" class="primary" data-act="addGoal">' + esc(t('add')) + '</button></div>' + list + '</section>';
+  }
+  function quoteHTML() {
+    var k = KEY_RE.test(ui.qdate) ? ui.qdate : todayKey();
+    var d = parseKey(k), doy = Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
+    var q = QUOTES[(doy - 1) % QUOTES.length];
+    var text = S.lang === 'ar' ? (q.orig || q.t.ar) : (q.t[S.lang] || q.t.en);
+    var orig = (q.orig && S.lang !== 'ar') ? '<p class="orig" lang="ar" dir="rtl">' + esc(q.orig) + '</p>' : '';
+    return '<section class="card quote" aria-labelledby="qT"><h3 id="qT">💬 ' + esc(t('quote')) + '</h3>' +
+      '<label class="row">' + esc(t('date')) + ' <input type="date" id="qDate" value="' + esc(k) + '"></label>' +
+      orig + '<blockquote' + (S.lang === 'ar' && q.orig ? ' class="orig" lang="ar"' : '') + '>' + esc(text) + '</blockquote>' +
+      '<div class="src">— ' + esc(q.src[S.lang] || q.src.en) + '</div></section>';
+  }
+  function backupHTML() {
+    return '<section class="card" aria-labelledby="bT"><h3 id="bT">💾 ' + esc(t('backup')) + '</h3>' +
+      '<div class="row" style="margin-bottom:8px">' +
+      '<button type="button" data-act="show">' + esc(t('show')) + '</button>' +
+      '<button type="button" data-act="copy">' + esc(t('copy')) + '</button>' +
+      '<button type="button" data-act="import">' + esc(t('import')) + '</button>' +
+      '<button type="button" data-act="saveFile">' + esc(t('saveFile')) + '</button>' +
+      '<label class="filelbl">' + esc(t('loadFile')) + '<input type="file" id="fileIn" class="vh" accept="application/json,.json"></label></div>' +
+      '<textarea id="backupTa" spellcheck="false" aria-label="JSON">' + esc(ui.backup) + '</textarea>' +
+      (ui.msg ? '<p class="msg' + (ui.msgErr ? ' err' : '') + '" role="status">' + esc(ui.msg) + '</p>' : '') + '</section>';
+  }
+
+  /* ---------- render ---------- */
+  var app = document.getElementById('app');
+  var root = document.getElementById('root');
+  var cel = document.getElementById('cel');
+
+  function destroyCharts() { charts.forEach(function (c) { try { c.destroy(); } catch (e) { } }); charts = []; }
+  function applyLang() {
+    document.documentElement.lang = S.lang;
+    document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('title') === 'Habit Year' ? 'Habit Year' : t('title') + ' | Habit Year';
+  }
+  function render() {
+    var sy = window.scrollY, hs = {}, keep = {}, focusId = document.activeElement && document.activeElement.id;
+    document.querySelectorAll('[data-hs]').forEach(function (el) { hs[el.getAttribute('data-hs')] = el.scrollLeft; });
+    document.querySelectorAll('[data-keep]').forEach(function (el) { keep[el.id] = el.value; });
+    var ta = document.getElementById('backupTa'); if (ta) ui.backup = ta.value;
+    destroyCharts();
+    applyLang();
+    app.classList.toggle('paint', !!S.paint);
+    app.innerHTML = headerHTML() + controlsHTML() + (ui.month == null ? yearViewHTML() : monthHTML(ui.month)) +
+      statsHTML() + habitsHTML() + achHTML() + goalsHTML() + quoteHTML() + backupHTML();
+    Object.keys(keep).forEach(function (id) { var el = document.getElementById(id); if (el) el.value = keep[id]; });
+    document.querySelectorAll('[data-hs]').forEach(function (el) { var v = hs[el.getAttribute('data-hs')]; if (v != null) el.scrollLeft = v; });
+    if (ui.scrollTop) { ui.scrollTop = false; window.scrollTo(0, 0); } else window.scrollTo(0, sy);
+    if (focusId) { var f = document.getElementById(focusId); if (f && f.matches('input,select,textarea')) f.focus({ preventScroll: true }); }
+    if (ui.month != null) drawChart(ui.month);
+  }
+  function drawChart(m) {
+    if (typeof Chart === 'undefined') return;
+    var cv = document.getElementById('chart' + m); if (!cv) return;
+    var keys = monthKeys(m), bal = 0, data = [], labels = [];
+    keys.forEach(function (k, i) {
+      var e = S.days[k] || {}, net = 0;
+      S.habits.forEach(function (h) { if (e[h.id] === 1) net++; else if (e[h.id] === -1) net--; });
+      bal += net; data.push(bal); labels.push(String(i + 1));
+    });
+    var up = THEMES[m], down = '#dc2626';
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var grid = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)', tick = dark ? '#9fb09a' : '#5f6f5b';
+    charts.push(new Chart(cv, {
+      type: 'line',
+      data: { labels: labels, datasets: [{ label: t('balance'), data: data, borderColor: up, backgroundColor: up, borderWidth: 2.5,
+        pointRadius: 2, tension: 0.2,
+        segment: { borderColor: function (c) { return c.p1.parsed.y < c.p0.parsed.y ? down : up; } } }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : { duration: 300 },
+        plugins: { legend: { display: false }, title: { display: true, text: t('balance'), color: tick } },
+        scales: { x: { reverse: S.lang === 'ar', grid: { color: grid }, ticks: { color: tick } },
+                  y: { grid: { color: grid }, ticks: { color: tick, precision: 0 } } }
+      }
+    }));
+  }
+
+  /* ---------- celebration ---------- */
+  var confettiRAF = 0;
+  function celebrate() {
+    cel.innerHTML = '<canvas aria-hidden="true"></canvas><div class="celbox">' +
+      '<svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><g class="rays">' +
+      Array.apply(null, Array(12)).map(function (_, i) {
+        return '<rect x="96" y="4" width="8" height="40" rx="4" fill="#f5c518" transform="rotate(' + (i * 30) + ' 100 100)"/>';
+      }).join('') + '</g><polygon fill="#f5c518" stroke="#d49b00" stroke-width="4" stroke-linejoin="round" ' +
+      'points="100,46 115,82 154,84 124,108 134,146 100,125 66,146 76,108 46,84 85,82"/></svg>' +
+      '<h2 id="celTitle">' + esc(t('celTitle')) + '</h2><p>' + esc(t('celText')) + '</p>' +
+      '<button type="button" class="primary" data-act="closeCel">' + esc(t('close')) + '</button></div>';
+    cel.hidden = false;
+    var btn = cel.querySelector('button'); if (btn) btn.focus();
+    if (!reducedMotion) confetti(cel.querySelector('canvas'));
+  }
+  function closeCel() {
+    cancelAnimationFrame(confettiRAF);
+    cel.hidden = true; cel.innerHTML = '';
+  }
+  function confetti(cv) {
+    var ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    var W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+    var colors = THEMES.concat(['#f5c518', '#3f7d3a']), parts = [];
+    for (var i = 0; i < 160; i++) parts.push({
+      x: Math.random() * W, y: -Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 3 * dpr, vy: (2 + Math.random() * 4) * dpr,
+      s: (5 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: colors[i % colors.length]
+    });
+    var start = performance.now();
+    (function frame(now) {
+      var el = now - start;
+      ctx.clearRect(0, 0, W, H);
+      if (el > 4500 || cel.hidden) return;
+      ctx.globalAlpha = el > 3800 ? Math.max(0, (4500 - el) / 700) : 1;
+      parts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04 * dpr; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+      });
+      confettiRAF = requestAnimationFrame(frame);
+    })(start);
+  }
+
+  /* ---------- mutations ---------- */
+  function cycle(h, k, snap) {
+    if (!S.habits.some(function (x) { return x.id === h; })) return;
+    if (snap !== false) pushUndo();
+    var before = pctMap([k]), v = val(k, h);
+    setVal(k, h, v === 0 ? 1 : v === 1 ? -1 : 0);
+    save(); render();
+    if (crossed(before)) celebrate();
+  }
+  function toggleDay(k) {
+    if (!S.habits.length) return;
+    pushUndo();
+    var before = pctMap([k]);
+    var all = S.habits.every(function (h) { return val(k, h.id) === 1; });
+    S.habits.forEach(function (h) { setVal(k, h.id, all ? 0 : 1); });
+    save(); render();
+    if (crossed(before)) celebrate();
+  }
+  function inputVal(id) { var el = document.getElementById(id); var v = el ? el.value.trim() : ''; if (el) el.value = ''; return v; }
+  function addHabit() { var v = inputVal('habitIn'); if (!v) return; S.habits.push({ id: uid(), name: v }); save(); render(); }
+  function addAch() { var v = inputVal('achIn'); if (!v) return; S.ach.push({ date: todayKey(), text: v }); save(); render(); }
+  function addGoal() { var v = inputVal('goalIn'); if (!v) return; S.goals.push({ id: uid(), text: v, done: false }); save(); render(); }
+  function setMsg(m, err) { ui.msg = m; ui.msgErr = !!err; }
+
+  function doImport(text) {
+    if (!text || !text.trim()) { setMsg(t('nothing'), true); render(); return; }
+    var o;
+    try { o = JSON.parse(text); } catch (e) { setMsg(t('importErr'), true); render(); return; }
+    var known = ['lang', 'year', 'habits', 'days', 'ach', 'goals', 'rew', 'paint'];
+    if (!isObj(o) || !known.some(function (k) { return k in o; }) ||
+        ('habits' in o && !Array.isArray(o.habits)) || ('days' in o && !isObj(o.days)) ||
+        ('ach' in o && !Array.isArray(o.ach)) || ('goals' in o && !Array.isArray(o.goals)) || ('rew' in o && !isObj(o.rew))) {
+      setMsg(t('importErr'), true); render(); return;
+    }
+    S = sanitize(Object.assign(JSON.parse(JSON.stringify(S)), o));
+    undoStack = [];
+    save(); setMsg(t('imported')); render();
+  }
+  function exportText() { return JSON.stringify(S, null, 2); }
+  function copyData() {
+    var ta = document.getElementById('backupTa');
+    var text = ta && ta.value.trim() ? ta.value : exportText();
+    ui.backup = text; if (ta) ta.value = text;
+    function fail() {
+      var el = document.getElementById('backupTa');
+      var ok = false;
+      if (el) { el.focus(); el.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+      setMsg(ok ? t('copied') : t('copyFail'), !ok); render();
+      if (!ok) { var e2 = document.getElementById('backupTa'); if (e2) { e2.focus(); e2.select(); } }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setMsg(t('copied')); render(); }, fail);
+    } else fail();
+  }
+  function saveFile() {
+    var blob = new Blob([exportText()], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'habit-year-' + S.year + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- events ---------- */
+  var clickGuard = 0;
+  root.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || !root.contains(el)) return;
+    var a = el.getAttribute('data-act');
+    switch (a) {
+      case 'cell':
+        if (Date.now() < clickGuard) { clickGuard = 0; return; } // pointer already handled this tap
+        cycle(el.getAttribute('data-h'), el.getAttribute('data-d')); break;
+      case 'day': toggleDay(el.getAttribute('data-d')); break;
+      case 'open': ui.month = +el.getAttribute('data-m'); ui.scrollTop = true; render(); break;
+      case 'back': ui.month = null; ui.scrollTop = true; render(); break;
+      case 'rew': var k = el.getAttribute('data-k'); if (S.rew[k]) delete S.rew[k]; else S.rew[k] = true; save(); render(); break;
+      case 'paint': S.paint = !S.paint; save(); render(); break;
+      case 'undo': undo(); break;
+      case 'addHabit': addHabit(); break;
+      case 'delHabit':
+        var hid = el.getAttribute('data-id');
+        if (window.confirm(t('confirmDel'))) { S.habits = S.habits.filter(function (h) { return h.id !== hid; }); save(); render(); }
+        break;
+      case 'addAch': addAch(); break;
+      case 'delAch': S.ach.splice(+el.getAttribute('data-i'), 1); save(); render(); break;
+      case 'addGoal': addGoal(); break;
+      case 'togGoal': S.goals.forEach(function (g) { if (g.id === el.getAttribute('data-id')) g.done = !g.done; }); save(); render(); break;
+      case 'delGoal': var gid = el.getAttribute('data-id'); S.goals = S.goals.filter(function (g) { return g.id !== gid; }); save(); render(); break;
+      case 'show': ui.backup = exportText(); setMsg(''); var ta0 = document.getElementById('backupTa'); if (ta0) ta0.value = ui.backup; render(); break;
+      case 'copy': copyData(); break;
+      case 'import': var ta1 = document.getElementById('backupTa'); doImport(ta1 ? ta1.value : ''); break;
+      case 'saveFile': saveFile(); break;
+      case 'closeCel': closeCel(); break;
+    }
+  });
+  root.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.id === 'langSel') { if (LANGS.indexOf(el.value) >= 0) { S.lang = el.value; save(); render(); } }
+    else if (el.id === 'yearSel') { S.year = parseInt(el.value, 10) || S.year; save(); render(); }
+    else if (el.id === 'qDate') { ui.qdate = el.value || todayKey(); render(); }
+    else if (el.id === 'fileIn') {
+      var f = el.files && el.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { ui.backup = String(r.result); var ta = document.getElementById('backupTa'); if (ta) ta.value = ui.backup; doImport(ui.backup); };
+      r.onerror = function () { setMsg(t('importErr'), true); render(); };
+      r.readAsText(f);
+    }
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !cel.hidden) { closeCel(); return; }
+    if (e.key !== 'Enter' || e.isComposing) return;
+    var id = e.target.id;
+    if (id === 'habitIn') { e.preventDefault(); addHabit(); }
+    else if (id === 'achIn') { e.preventDefault(); addAch(); }
+    else if (id === 'goalIn') { e.preventDefault(); addGoal(); }
+  });
+
+  /* drag-to-select (paint mode) */
+  var drag = null;
+  function paintCell(c) {
+    var h = c.getAttribute('data-h'), k = c.getAttribute('data-d');
+    setVal(k, h, drag.val);
+    var hab = S.habits.filter(function (x) { return x.id === h; })[0];
+    c.className = 'cell s' + drag.val;
+    c.textContent = drag.val === 1 ? '★' : '';
+    if (hab) c.setAttribute('aria-label', hab.name + ' — ' + longDate(k) + ' — ' + stateLabel(drag.val));
+  }
+  app.addEventListener('pointerdown', function (e) {
+    if (!S.paint || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var c = e.target.closest('.cell'); if (!c) return;
+    e.preventDefault();
+    var h = c.getAttribute('data-h'), k = c.getAttribute('data-d');
+    pushUndo();
+    drag = { id: e.pointerId, start: c, val: val(k, h) === 1 ? 0 : 1, moved: false, seen: {},
+             before: pctMap(monthKeys(parseKey(k).getMonth())) };
+    drag.seen[h + '|' + k] = 1;
+    if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var c = el && el.closest ? el.closest('.cell') : null;
+    if (!c || !app.contains(c)) return;
+    var id = c.getAttribute('data-h') + '|' + c.getAttribute('data-d');
+    if (drag.seen[id]) return;
+    if (!drag.moved) { drag.moved = true; paintCell(drag.start); }
+    drag.seen[id] = 1;
+    paintCell(c);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    clickGuard = Date.now() + 700;
+    if (!d.moved) {
+      if (e.type === 'pointercancel') { undoStack.pop(); return; }
+      cycle(d.start.getAttribute('data-h'), d.start.getAttribute('data-d'), false); // tap: exactly one cycle
+      return;
+    }
+    save(); render();
+    if (crossed(d.before)) celebrate();
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+
+  /* ---------- boot ---------- */
+  function boot() { render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  }
+})();
+</script>
+</body>
+</html>
