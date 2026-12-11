@@ -309,6 +309,12 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 #cel[hidden]{display:none}
 #cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .celbox{position:relative;z-index:1;background:var(--card);border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;border:3px solid var(--gold)}
+.celbox h2{font-size:1.4rem;margin:4px 0 6px}
+.celbox p{margin:0 0 16px;line-height:1.6}
+.celbox .primary{min-height:44px;padding:6px 22px}
+.celbox.perfect{border-width:4px;box-shadow:0 0 0 6px rgba(245,197,24,.25),0 20px 50px rgba(0,0,0,.35)}
+.celbox.soft{border-color:var(--accent)}
+.softicon{font-size:3.4rem;line-height:1;margin:6px 0 8px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
 .burst{width:140px;height:140px;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
 .burst .rays{transform-origin:50% 50%;animation:spin 6s linear infinite}
 @keyframes pop{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
@@ -334,7 +340,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   var LANGS = ['ar', 'en', 'fr', 'es'];
   var ICONS = ['❄️','💝','🌱','🌷','☀️','🏖️','🍉','🌻','🍂','🎃','🍁','🎄'];
   var THEMES = ['#38bdf8','#f472b6','#4ade80','#fb7185','#facc15','#22d3ee','#f97316','#fbbf24','#d97706','#a855f7','#b45309','#16a34a'];
-  var APP_VERSION = '3.1';
+  var APP_VERSION = '3.2';
   var CUR_YEAR = new Date().getFullYear();
   var BASE_YEARS = [2026, 2027, 2028, CUR_YEAR - 1, CUR_YEAR, CUR_YEAR + 1].filter(function (y, i, a) { return a.indexOf(y) === i; }).sort();
   var TABS = ['today', 'year', 'stats', 'tasks', 'me'];
@@ -378,7 +384,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       backup: 'Backup', show: 'Show data', copy: 'Copy', import: 'Import', saveFile: 'Save file',
       loadFile: 'Load file', copied: 'Copied to clipboard.', copyFail: 'Copy failed. Select the text and copy it manually.',
       imported: 'Data imported.', importErr: 'Invalid data: please paste valid backup JSON.', nothing: 'Nothing to import.',
-      celTitle: 'Amazing day!', celText: 'You reached 85% of your habits today. Keep going!', close: 'Close',
+      thanksBtn: 'Thanks! 🙏', tomorrowBtn: 'Tomorrow is better 💪', close: 'Close',
       done: 'done', missed: 'missed', notSet: 'not set', toggleDay: 'Toggle all habits for',
       balance: 'Running balance', perHabit: 'Habits this month', dayPctLbl: 'Day %', habit: 'Habit',
       open: 'Open', confirmDel: 'Delete this habit and its history?', chartOff: 'Chart unavailable offline.',
@@ -404,7 +410,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       backup: 'النسخ الاحتياطي', show: 'عرض البيانات', copy: 'نسخ', import: 'استيراد', saveFile: 'حفظ ملف',
       loadFile: 'تحميل ملف', copied: 'تم النسخ.', copyFail: 'تعذّر النسخ. حدّد النص وانسخه يدويًا.',
       imported: 'تم استيراد البيانات.', importErr: 'بيانات غير صالحة: الصق نسخة JSON صحيحة.', nothing: 'لا يوجد ما يُستورد.',
-      celTitle: 'يوم رائع!', celText: 'وصلت إلى 85% من عاداتك اليوم. استمر!', close: 'إغلاق',
+      thanksBtn: 'شكرًا 🙏', tomorrowBtn: 'غدًا أفضل 💪', close: 'إغلاق',
       done: 'منجز', missed: 'فائت', notSet: 'غير محدد', toggleDay: 'تبديل كل العادات ليوم',
       balance: 'الرصيد التراكمي', perHabit: 'العادات هذا الشهر', dayPctLbl: '% اليوم', habit: 'العادة',
       open: 'فتح', confirmDel: 'حذف هذه العادة وسجلها؟', chartOff: 'الرسم البياني غير متاح دون اتصال.',
@@ -430,7 +436,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       backup: 'Sauvegarde', show: 'Afficher les données', copy: 'Copier', import: 'Importer', saveFile: 'Enregistrer',
       loadFile: 'Charger un fichier', copied: 'Copié.', copyFail: 'Échec de la copie. Sélectionnez le texte et copiez-le.',
       imported: 'Données importées.', importErr: 'Données invalides : collez un JSON de sauvegarde valide.', nothing: 'Rien à importer.',
-      celTitle: 'Journée géniale !', celText: 'Vous avez atteint 85 % de vos habitudes aujourd’hui. Continuez !', close: 'Fermer',
+      thanksBtn: 'Merci ! 🙏', tomorrowBtn: 'Demain sera meilleur 💪', close: 'Fermer',
       done: 'fait', missed: 'manqué', notSet: 'non défini', toggleDay: 'Basculer toutes les habitudes du',
       balance: 'Solde cumulé', perHabit: 'Habitudes ce mois-ci', dayPctLbl: '% du jour', habit: 'Habitude',
       open: 'Ouvrir', confirmDel: 'Supprimer cette habitude et son historique ?', chartOff: 'Graphique indisponible hors ligne.',
@@ -456,7 +462,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       backup: 'Copia de seguridad', show: 'Mostrar datos', copy: 'Copiar', import: 'Importar', saveFile: 'Guardar archivo',
       loadFile: 'Cargar archivo', copied: 'Copiado.', copyFail: 'No se pudo copiar. Selecciona el texto y cópialo manualmente.',
       imported: 'Datos importados.', importErr: 'Datos no válidos: pega un JSON de copia válido.', nothing: 'Nada que importar.',
-      celTitle: '¡Día increíble!', celText: 'Alcanzaste el 85 % de tus hábitos hoy. ¡Sigue así!', close: 'Cerrar',
+      thanksBtn: '¡Gracias! 🙏', tomorrowBtn: 'Mañana será mejor 💪', close: 'Cerrar',
       done: 'hecho', missed: 'fallado', notSet: 'sin marcar', toggleDay: 'Alternar todos los hábitos del',
       balance: 'Balance acumulado', perHabit: 'Hábitos este mes', dayPctLbl: '% del día', habit: 'Hábito',
       open: 'Abrir', confirmDel: '¿Eliminar este hábito y su historial?', chartOff: 'Gráfico no disponible sin conexión.',
@@ -1190,16 +1196,102 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   }
 
   /* ---------- celebration ---------- */
+
+  /* Feedback messages: praise (85%+), perfect (100%), and encouragement when the day ends below 85%.
+     Each entry is [title, body]. Picked from a shuffled bag so nothing repeats until all were shown. */
+  var MSGS = {
+    ar: {
+      p85: [['أحسنت! 🌟', 'التزامك اليوم يصنع الفرق. هكذا تُبنى العادات العظيمة.'], ['ما شاء الله! 👏', 'يوم مليء بالإنجاز. فخور بك وبإصرارك.'],
+        ['بطل! 🏅', 'خطوة جديدة نحو أفضل نسخة منك. واصل هذا الإيقاع.'], ['رائع جدًا! ✨', 'أنجزت أغلب عاداتك اليوم، وهذا ليس سهلًا. تستحق التقدير.'],
+        ['يوم ناجح! 🎯', 'الاستمرارية سرّ النجاح، وأنت تثبت ذلك اليوم.'], ['عمل عظيم! 💪', 'كل عادة أنجزتها اليوم استثمار في غدك.'],
+        ['تميّز! 🌿', 'انضباطك اليوم مُلهم. حافظ على هذا الشغف.'], ['أنت قدها! 🔥', 'أثبتّ لنفسك اليوم أنك قادر. استمر بنفس الروح.'],
+        ['إنجاز يستحق الفخر! 🏆', 'يومك اليوم صفحة مشرقة في سنتك.'], ['بارك الله فيك! 🤲', 'جهدك اليوم واضح، وثماره قادمة بإذن الله.'],
+        ['مستوى عالٍ! 🚀', 'أنت تسير بثبات نحو أهدافك. يوم موفّق!'], ['هكذا تكون العزيمة! ⭐', 'قليل من يلتزم مثلك. استمتع بشعور الإنجاز.']],
+      p100: [['يوم كامل! 💯', 'أنجزت كل عاداتك بلا استثناء. هذا هو الالتزام في أجمل صوره!'], ['مثالي! 👑', 'لم تترك عادة واحدة اليوم. يوم يستحق أن تتذكره.'],
+        ['لا شيء ناقص! 🌟', 'كل عادة في مكانها. أنت قدوة في الانضباط.'], ['إنجاز كامل! 🏆', 'يوم بلا تقصير. افتخر بنفسك، فقد استحققت ذلك.'],
+        ['أسطوري! 🔥', 'أتممت كل شيء اليوم! هذه هي النسخة الأفضل منك.'], ['ما شاء الله تبارك الله! ✨', 'أكملت يومك كاملًا. نسأل الله أن يديم عليك الهمّة.'],
+        ['تاج الإنجاز! 🎖️', 'يوم مثالي بكل المقاييس. استرح وأنت راضٍ عن نفسك.'], ['كامل الكمال! 💎', 'لا يصل لهذا إلا المثابرون. واصل يا رائع.']],
+      cons: [['لا بأس 🌱', 'كل يوم بداية جديدة، وغدًا فرصة لتكون أقوى.'], ['أنت على الطريق 🤍', 'المهم أنك لم تتوقف. خطوة صغيرة غدًا تصنع الفرق.'],
+        ['يوم وعدّى 🌤️', 'الأيام الصعبة جزء من الرحلة. نَم مرتاحًا وابدأ غدًا بنشاط.'], ['لا تقسُ على نفسك 💚', 'حتى المحاولة إنجاز. غدًا نكمل معًا.'],
+        ['التقدّم لا الكمال ✨', 'ما أنجزته اليوم يُحسب لك. ارفع السقف قليلًا غدًا.'], ['قوّتك في العودة 💪', 'الناجحون يتعثرون ثم يعودون أقوى. غدًا يومك.'],
+        ['غدًا أجمل 🌅', 'خطّط من الآن لأول عادة ستنجزها صباحًا، وابدأ بها.'], ['استمر 🌿', 'العادات تُبنى بالتكرار لا بالكمال، وأنت تبنيها الآن.'],
+        ['ابتسم 😊', 'يوم واحد لا يحدد رحلتك. السلسلة تبدأ من جديد غدًا.'], ['جدّد نيتك 🤲', 'إن الله لا يضيع أجر من أحسن عملًا. انطلق غدًا بهمّة.'],
+        ['خطوة بخطوة 👣', 'ركّز غدًا على عادة واحدة وابدأ بها، والباقي سيتبعها.'], ['أنت أقوى مما تظن 🔆', 'اليوم درس، وغدًا فرصة. ننتظر عودتك القوية.']]
+    },
+    en: {
+      p85: [['Well done! 🌟', 'Your commitment today makes the difference. This is how great habits are built.'], ['Champion! 🏅', 'Another step toward the best version of you. Keep this rhythm.'],
+        ['Great job! 💪', 'Every habit you did today is an investment in tomorrow.'], ['Successful day! 🎯', 'Consistency is the secret, and you proved it today.'],
+        ['You’ve got this! 🔥', 'You showed yourself what you can do. Keep the same spirit.'], ['Proud of you! 👏', 'A day full of progress. Your persistence shows.'],
+        ['Outstanding! 🚀', 'You’re moving steadily toward your goals. Enjoy the feeling.'], ['That’s determination! ⭐', 'Few people stay this committed. Well earned.']],
+      p100: [['Perfect day! 💯', 'Every single habit done. Commitment at its finest!'], ['Flawless! 👑', 'Not one habit missed today. A day worth remembering.'],
+        ['Legendary! 🔥', 'You completed everything today. This is the best version of you.'], ['Full marks! 🏆', 'A day without a gap. Be proud — you earned it.'],
+        ['Crown of the day! 🎖️', 'Perfect by every measure. Rest well, you’ve done it all.'], ['Pure gold! 💎', 'Only the persistent get here. Keep shining.']],
+      cons: [['It’s okay 🌱', 'Every day is a fresh start, and tomorrow is a chance to be stronger.'], ['You’re on the path 🤍', 'What matters is you didn’t stop. A small step tomorrow makes the difference.'],
+        ['Be kind to yourself 💚', 'Even trying counts. We’ll pick it up together tomorrow.'], ['Progress, not perfection ✨', 'What you did today still counts. Raise the bar a little tomorrow.'],
+        ['Tomorrow is brighter 🌅', 'Plan the first habit you’ll do in the morning, and start with it.'], ['Keep going 🌿', 'Habits are built by repetition, not perfection — and you’re building them.'],
+        ['Step by step 👣', 'Tomorrow, focus on just one habit first. The rest will follow.'], ['Stronger than you think 🔆', 'Today was a lesson, tomorrow is a chance. We’re waiting for your comeback.']]
+    },
+    fr: {
+      p85: [['Bravo ! 🌟', 'Votre engagement fait la différence. C’est ainsi que naissent les grandes habitudes.'], ['Champion ! 🏅', 'Un pas de plus vers la meilleure version de vous-même.'],
+        ['Excellent travail ! 💪', 'Chaque habitude accomplie est un investissement pour demain.'], ['Journée réussie ! 🎯', 'La régularité est le secret, et vous l’avez prouvé.'],
+        ['Vous assurez ! 🔥', 'Vous vous êtes montré ce dont vous êtes capable. Continuez ainsi.'], ['Fier de vous ! 👏', 'Une journée pleine de progrès. Votre persévérance se voit.'],
+        ['Remarquable ! 🚀', 'Vous avancez sûrement vers vos objectifs.'], ['Quelle détermination ! ⭐', 'Peu de gens sont aussi constants. Bien mérité.']],
+      p100: [['Journée parfaite ! 💯', 'Toutes vos habitudes accomplies. L’engagement à son meilleur !'], ['Sans faute ! 👑', 'Aucune habitude oubliée. Une journée mémorable.'],
+        ['Légendaire ! 🔥', 'Vous avez tout accompli aujourd’hui.'], ['Note maximale ! 🏆', 'Une journée sans faille. Soyez fier, vous l’avez mérité.'],
+        ['Couronné ! 🎖️', 'Parfait à tous points de vue. Reposez-vous bien.'], ['De l’or pur ! 💎', 'Seuls les persévérants arrivent ici. Continuez de briller.']],
+      cons: [['Ce n’est pas grave 🌱', 'Chaque jour est un nouveau départ ; demain, vous serez plus fort.'], ['Vous êtes sur la bonne voie 🤍', 'L’important est de ne pas s’arrêter. Un petit pas demain suffit.'],
+        ['Soyez indulgent 💚', 'Même essayer compte. On reprend ensemble demain.'], ['Le progrès, pas la perfection ✨', 'Ce que vous avez fait compte. Visez un peu plus haut demain.'],
+        ['Demain sera meilleur 🌅', 'Prévoyez la première habitude de demain matin et commencez par elle.'], ['Continuez 🌿', 'Les habitudes se construisent par la répétition, pas la perfection.'],
+        ['Pas à pas 👣', 'Demain, concentrez-vous d’abord sur une seule habitude.'], ['Plus fort que vous ne croyez 🔆', 'Aujourd’hui une leçon, demain une chance.']]
+    },
+    es: {
+      p85: [['¡Bien hecho! 🌟', 'Tu compromiso marca la diferencia. Así se construyen los grandes hábitos.'], ['¡Campeón! 🏅', 'Un paso más hacia tu mejor versión. Mantén este ritmo.'],
+        ['¡Gran trabajo! 💪', 'Cada hábito de hoy es una inversión en tu mañana.'], ['¡Día exitoso! 🎯', 'La constancia es el secreto, y hoy lo demostraste.'],
+        ['¡Tú puedes! 🔥', 'Te demostraste de lo que eres capaz. Sigue con ese espíritu.'], ['¡Orgulloso de ti! 👏', 'Un día lleno de progreso. Tu perseverancia se nota.'],
+        ['¡Sobresaliente! 🚀', 'Avanzas con paso firme hacia tus metas.'], ['¡Eso es determinación! ⭐', 'Pocos son tan constantes. Bien merecido.']],
+      p100: [['¡Día perfecto! 💯', 'Todos tus hábitos cumplidos. ¡El compromiso en su mejor forma!'], ['¡Impecable! 👑', 'No faltó ningún hábito. Un día para recordar.'],
+        ['¡Legendario! 🔥', 'Lo completaste todo hoy.'], ['¡Nota máxima! 🏆', 'Un día sin fallos. Siéntete orgulloso, te lo ganaste.'],
+        ['¡Coronado! 🎖️', 'Perfecto en todos los sentidos. Descansa bien.'], ['¡Oro puro! 💎', 'Solo los perseverantes llegan aquí. Sigue brillando.']],
+      cons: [['Está bien 🌱', 'Cada día es un nuevo comienzo; mañana tendrás otra oportunidad.'], ['Vas por buen camino 🤍', 'Lo importante es no detenerse. Un pequeño paso mañana marca la diferencia.'],
+        ['Sé amable contigo 💚', 'Intentarlo también cuenta. Mañana seguimos juntos.'], ['Progreso, no perfección ✨', 'Lo que hiciste hoy cuenta. Sube un poco el listón mañana.'],
+        ['Mañana será mejor 🌅', 'Planea el primer hábito de mañana y empieza por él.'], ['Sigue adelante 🌿', 'Los hábitos se construyen con repetición, no con perfección.'],
+        ['Paso a paso 👣', 'Mañana, céntrate primero en un solo hábito.'], ['Más fuerte de lo que crees 🔆', 'Hoy fue una lección, mañana una oportunidad.']]
+    }
+  };
+  var MSG_KEY = 'habit-year-msgs';
+  function pickMsg(kind) {
+    var pool = (MSGS[S.lang] || MSGS.en)[kind], id = S.lang + '_' + kind, st;
+    try { st = JSON.parse(localStorage.getItem(MSG_KEY) || '{}'); } catch (e) { st = {}; }
+    if (!isObj(st)) st = {};
+    var bag = Array.isArray(st[id]) ? st[id].filter(function (i) { return i >= 0 && i < pool.length; }) : [];
+    if (!bag.length) { // refill with a fresh shuffle, never starting with the message shown last
+      bag = pool.map(function (_, i) { return i; });
+      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = bag[i]; bag[i] = bag[j]; bag[j] = x; }
+      if (bag.length > 1 && bag[0] === st[id + '_last']) bag.push(bag.shift());
+    }
+    var pick = bag.shift(); st[id] = bag; st[id + '_last'] = pick;
+    try { localStorage.setItem(MSG_KEY, JSON.stringify(st)); } catch (e) { }
+    return pool[pick];
+  }
   var confettiRAF = 0;
-  function celebrate() {
-    cel.innerHTML = '<canvas aria-hidden="true"></canvas><div class="celbox">' +
+  function celebrate(kind) {
+    kind = kind || 'p85';
+    var msg = pickMsg(kind), soft = kind === 'cons';
+    if (soft) {
+      cel.innerHTML = '<div class="celbox soft"><div class="softicon" aria-hidden="true">🌱</div>' +
+        '<h2 id="celTitle">' + esc(msg[0]) + '</h2><p>' + esc(msg[1]) + '</p>' +
+        '<button type="button" class="primary" data-act="closeCel">' + esc(t('tomorrowBtn')) + '</button></div>';
+      cel.hidden = false; var b0 = cel.querySelector('button'); if (b0) b0.focus();
+      return;
+    }
+    cel.innerHTML = '<canvas aria-hidden="true"></canvas><div class="celbox' + (kind === 'p100' ? ' perfect' : '') + '">' +
       '<svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><g class="rays">' +
       Array.apply(null, Array(12)).map(function (_, i) {
         return '<rect x="96" y="4" width="8" height="40" rx="4" fill="#f5c518" transform="rotate(' + (i * 30) + ' 100 100)"/>';
       }).join('') + '</g><polygon fill="#f5c518" stroke="#d49b00" stroke-width="4" stroke-linejoin="round" ' +
       'points="100,46 115,82 154,84 124,108 134,146 100,125 66,146 76,108 46,84 85,82"/></svg>' +
-      '<h2 id="celTitle">' + esc(t('celTitle')) + '</h2><p>' + esc(t('celText')) + '</p>' +
-      '<button type="button" class="primary" data-act="closeCel">' + esc(t('close')) + '</button></div>';
+      '<h2 id="celTitle">' + esc(msg[0]) + '</h2><p>' + esc(msg[1]) + '</p>' +
+      '<button type="button" class="primary" data-act="closeCel">' + esc(t('thanksBtn')) + '</button></div>';
     cel.hidden = false;
     var btn = cel.querySelector('button'); if (btn) btn.focus();
     if (!reducedMotion) confetti(cel.querySelector('canvas'));
@@ -1265,22 +1357,38 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { } }
 
   /* ---------- mutations ---------- */
+  function reviewed(k) { // every habit has a state (done or missed) for this day
+    var e = S.days[k];
+    return S.habits.length > 0 && !!e && S.habits.every(function (h) { return e[h.id] === 1 || e[h.id] === -1; });
+  }
+  function snapFb(keys) { return { p: pctMap(keys), r: reviewed(todayKey()) }; }
+  function feedback(b) {
+    var keys = Object.keys(b.p), tk = todayKey();
+    if (keys.some(function (k) { return b.p[k] < 100 && dayPct(k) === 100; })) { celebrate('p100'); return; }
+    if (crossed(b.p)) { celebrate('p85'); return; }
+    if (b.p[tk] != null && !b.r && reviewed(tk) && dayPct(tk) < REWARD_AT) {
+      var st; try { st = JSON.parse(localStorage.getItem(MSG_KEY) || '{}'); } catch (e) { st = {}; }
+      if (!isObj(st) || st.consDay === tk) return; // encourage once per day
+      st.consDay = tk; try { localStorage.setItem(MSG_KEY, JSON.stringify(st)); } catch (e) { }
+      celebrate('cons');
+    }
+  }
   function cycle(h, k, snap) {
     if (!S.habits.some(function (x) { return x.id === h; })) return;
     if (snap !== false) pushUndo();
-    var before = pctMap([k]), v = val(k, h);
+    var before = snapFb([k]), v = val(k, h);
     setVal(k, h, v === 0 ? 1 : v === 1 ? -1 : 0);
     buzz(); save(); render();
-    if (crossed(before)) celebrate();
+    feedback(before);
   }
   function toggleDay(k) {
     if (!S.habits.length) return;
     pushUndo();
-    var before = pctMap([k]);
+    var before = snapFb([k]);
     var all = S.habits.every(function (h) { return val(k, h.id) === 1; });
     S.habits.forEach(function (h) { setVal(k, h.id, all ? 0 : 1); });
     save(); render();
-    if (crossed(before)) celebrate();
+    feedback(before);
   }
   function inputVal(id) { var el = document.getElementById(id); var v = el ? el.value.trim() : ''; if (el) el.value = ''; return v; }
   function addHabit() { var v = inputVal('habitIn'); if (!v) return; S.habits.push({ id: uid(), name: v }); save(); render(); }
@@ -1539,7 +1647,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     var h = c.getAttribute('data-h'), k = c.getAttribute('data-d');
     pushUndo();
     drag = { id: e.pointerId, start: c, val: val(k, h) === 1 ? 0 : 1, moved: false, seen: {},
-             before: pctMap(monthKeys(parseKey(k).getMonth())) };
+             before: snapFb(monthKeys(parseKey(k).getMonth())) };
     drag.seen[h + '|' + k] = 1;
     if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
   });
@@ -1564,7 +1672,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       return;
     }
     save(); render();
-    if (crossed(d.before)) celebrate();
+    feedback(d.before);
   }
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);

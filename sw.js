@@ -1,5 +1,5 @@
 /* Habit Year service worker */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL_CACHE = 'habit-year-shell-' + VERSION;
 const RUNTIME_CACHE = 'habit-year-runtime-' + VERSION;
 const SHELL = [
