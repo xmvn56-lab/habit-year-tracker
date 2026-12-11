@@ -109,6 +109,20 @@ table.grid{border-collapse:separate;border-spacing:2px;user-select:none;-webkit-
 .list li .dt{font-size:.78rem;color:var(--muted);white-space:nowrap}
 .list li.done .tx{text-decoration:line-through;color:var(--muted)}
 .empty{color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.tgrp{margin:12px 0 0;font-size:.85rem;color:var(--muted)}
+.tlist li{flex-wrap:wrap}
+.tlist li .tx{flex:1 1 60%}
+.tlist li .meta{display:flex;gap:6px;align-items:center;margin-inline-start:auto}
+.tgrp.late{color:var(--bad)}
+.list li.late .dt{color:var(--bad);font-weight:700}
+a.gcal{display:inline-flex;align-items:center;min-height:32px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:inherit;text-decoration:none;font-size:.8rem;white-space:nowrap}
+.tip{font-size:.82rem;color:var(--muted);background:var(--soft);border-radius:9px;padding:8px;margin:10px 0 0}
+.tip summary{cursor:pointer;color:var(--accent);font-weight:600}
+.grid tfoot td.tk{font-size:.75rem;color:var(--ink)}
+#toast{position:fixed;inset-inline:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:520px;margin:0 auto;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast .tx{flex:1;font-weight:600}
+#toast button{background:var(--card);color:var(--ink)}
 .quote blockquote{margin:10px 0 4px;font-size:1.05rem}
 .quote .orig{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:1.2rem;direction:rtl;text-align:right;margin:6px 0;color:var(--accent)}
 .quote .src{color:var(--muted);font-size:.85rem}
@@ -134,6 +148,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
 <body>
 <div id="root">
   <main id="app" aria-live="off"></main>
+  <div id="toast" hidden role="alert"></div>
   <div id="cel" hidden data-act="closeCel" role="dialog" aria-modal="true" aria-labelledby="celTitle"></div>
 </div>
 <noscript>This app needs JavaScript.</noscript>
@@ -159,6 +174,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     days: {},
     ach: [],
     goals: [],
+    tasks: [],
     rew: {},
     paint: true
   };
@@ -183,7 +199,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       done: 'done', missed: 'missed', notSet: 'not set', toggleDay: 'Toggle all habits for',
       balance: 'Running balance', perHabit: 'Habits this month', dayPctLbl: 'Day %', habit: 'Habit',
       open: 'Open', confirmDel: 'Delete this habit and its history?', chartOff: 'Chart unavailable offline.',
-      yearTiles: 'Months', markGoal: 'Mark goal'
+      yearTiles: 'Months', markGoal: 'Mark goal',
+      tasks: 'Tasks', taskPh: 'New task…', taskDate: 'Task date', taskTime: 'Time (optional)', noTasks: 'No tasks yet.', overdue: 'Overdue', todayL: 'Today', upcoming: 'Upcoming', completed: 'Completed', gcal: '📅 Google Calendar', gcalAria: 'Add to Google Calendar', markTask: 'Mark task', remind: '⏰ Reminder:', dismiss: 'OK', tasksRow: 'Tasks', emailTipT: 'Get email reminders', emailTip: 'Tap “📅 Google Calendar” on a task and save it. Once, in Google Calendar: Settings → your calendar → Event notifications → choose “Email” and a time (e.g. 30 minutes before). Google will then email you before each task. In-app reminders only appear while this app is open.'
     },
     ar: {
       title: 'متتبع العادات اليومية - سنة كاملة', subtitle: 'تابع عاداتك يوميًا طوال السنة',
@@ -203,7 +220,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       done: 'منجز', missed: 'فائت', notSet: 'غير محدد', toggleDay: 'تبديل كل العادات ليوم',
       balance: 'الرصيد التراكمي', perHabit: 'العادات هذا الشهر', dayPctLbl: '% اليوم', habit: 'العادة',
       open: 'فتح', confirmDel: 'حذف هذه العادة وسجلها؟', chartOff: 'الرسم البياني غير متاح دون اتصال.',
-      yearTiles: 'الأشهر', markGoal: 'تعليم الهدف'
+      yearTiles: 'الأشهر', markGoal: 'تعليم الهدف',
+      tasks: 'المهام', taskPh: 'مهمة جديدة…', taskDate: 'تاريخ المهمة', taskTime: 'الوقت (اختياري)', noTasks: 'لا توجد مهام بعد.', overdue: 'متأخرة', todayL: 'اليوم', upcoming: 'القادمة', completed: 'المنجزة', gcal: '📅 تقويم Google', gcalAria: 'أضف إلى تقويم Google', markTask: 'تعليم المهمة', remind: '⏰ تذكير:', dismiss: 'حسنًا', tasksRow: 'المهام', emailTipT: 'كيف يوصلك التذكير على الإيميل؟', emailTip: 'اضغط «📅 تقويم Google» بجانب المهمة ثم احفظها. ومرة واحدة فقط في تقويم Google: الإعدادات ← اسم تقويمك ← إشعارات الأحداث ← اختر «بريد إلكتروني» والوقت (مثلًا قبل 30 دقيقة). بعدها يرسل لك Google إيميلًا قبل كل مهمة. أما التنبيه داخل التطبيق فيظهر فقط والتطبيق مفتوح.'
     },
     fr: {
       title: 'Habit Year', subtitle: 'Votre suivi d’habitudes quotidien pour toute l’année',
@@ -223,7 +241,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       done: 'fait', missed: 'manqué', notSet: 'non défini', toggleDay: 'Basculer toutes les habitudes du',
       balance: 'Solde cumulé', perHabit: 'Habitudes ce mois-ci', dayPctLbl: '% du jour', habit: 'Habitude',
       open: 'Ouvrir', confirmDel: 'Supprimer cette habitude et son historique ?', chartOff: 'Graphique indisponible hors ligne.',
-      yearTiles: 'Mois', markGoal: 'Cocher l’objectif'
+      yearTiles: 'Mois', markGoal: 'Cocher l’objectif',
+      tasks: 'Tâches', taskPh: 'Nouvelle tâche…', taskDate: 'Date de la tâche', taskTime: 'Heure (facultatif)', noTasks: 'Aucune tâche pour l’instant.', overdue: 'En retard', todayL: 'Aujourd’hui', upcoming: 'À venir', completed: 'Terminées', gcal: '📅 Google Agenda', gcalAria: 'Ajouter à Google Agenda', markTask: 'Cocher la tâche', remind: '⏰ Rappel :', dismiss: 'OK', tasksRow: 'Tâches', emailTipT: 'Recevoir des rappels par e-mail', emailTip: 'Touchez « 📅 Google Agenda » sur une tâche et enregistrez-la. Une seule fois dans Google Agenda : Paramètres → votre agenda → Notifications d’événements → choisissez « E-mail » et un délai (ex. 30 minutes avant). Google vous enverra alors un e-mail avant chaque tâche. Les rappels dans l’app n’apparaissent que lorsqu’elle est ouverte.'
     },
     es: {
       title: 'Habit Year', subtitle: 'Tu registro diario de hábitos para todo el año',
@@ -243,7 +262,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       done: 'hecho', missed: 'fallado', notSet: 'sin marcar', toggleDay: 'Alternar todos los hábitos del',
       balance: 'Balance acumulado', perHabit: 'Hábitos este mes', dayPctLbl: '% del día', habit: 'Hábito',
       open: 'Abrir', confirmDel: '¿Eliminar este hábito y su historial?', chartOff: 'Gráfico no disponible sin conexión.',
-      yearTiles: 'Meses', markGoal: 'Marcar meta'
+      yearTiles: 'Meses', markGoal: 'Marcar meta',
+      tasks: 'Tareas', taskPh: 'Nueva tarea…', taskDate: 'Fecha de la tarea', taskTime: 'Hora (opcional)', noTasks: 'Aún no hay tareas.', overdue: 'Atrasadas', todayL: 'Hoy', upcoming: 'Próximas', completed: 'Completadas', gcal: '📅 Google Calendar', gcalAria: 'Añadir a Google Calendar', markTask: 'Marcar tarea', remind: '⏰ Recordatorio:', dismiss: 'OK', tasksRow: 'Tareas', emailTipT: 'Recibir recordatorios por correo', emailTip: 'Toca «📅 Google Calendar» en una tarea y guárdala. Una sola vez en Google Calendar: Configuración → tu calendario → Notificaciones de eventos → elige «Correo electrónico» y un tiempo (p. ej. 30 minutos antes). Google te enviará un correo antes de cada tarea. Los recordatorios en la app solo aparecen mientras está abierta.'
     }
   };
 
@@ -328,6 +348,11 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     if (Array.isArray(o.goals)) {
       s.goals = o.goals.filter(function (g) { return isObj(g) && typeof g.text === 'string'; })
         .map(function (g) { return { id: g.id != null ? String(g.id) : uid(), text: g.text, done: !!g.done }; });
+    }
+    if (Array.isArray(o.tasks)) {
+      s.tasks = o.tasks.filter(function (x) { return isObj(x) && typeof x.text === 'string' && KEY_RE.test(x.date); })
+        .map(function (x) { return { id: x.id != null ? String(x.id) : uid(), text: x.text, date: x.date,
+          time: /^\d{2}:\d{2}$/.test(x.time) ? x.time : '', done: !!x.done }; });
     }
     if (isObj(o.rew)) {
       s.rew = {};
@@ -500,6 +525,15 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       var dp = dayPct(k);
       return '<td class="' + (dp >= REWARD_AT ? 'hi' : '') + '">' + dp + (dp >= REWARD_AT ? '⭐' : '') + '</td>';
     }).join('') + '</tr>';
+    var tasksByDay = {};
+    S.tasks.forEach(function (x) { (tasksByDay[x.date] || (tasksByDay[x.date] = [])).push(x); });
+    if (S.tasks.some(function (x) { return x.date.slice(0, 7) === keys[0].slice(0, 7); })) {
+      foot += '<tr><th class="corner" scope="row">📌 ' + esc(t('tasksRow')) + '</th>' + keys.map(function (k) {
+        var l = tasksByDay[k] || [];
+        return '<td class="tk"' + (l.length ? ' title="' + esc(l.map(function (x) { return (x.time ? x.time + ' ' : '') + x.text; }).join('\n')) + '"' : '') +
+          '>' + (l.length ? '📌' + l.length : '') + '</td>';
+      }).join('') + '</tr>';
+    }
     var bars = keys.map(function (k, i) {
       var dp = dayPct(k);
       return '<i class="' + (dp >= REWARD_AT ? 'hi' : '') + '" style="height:' + Math.max(dp, 2) + '%" title="' + (i + 1) + ': ' + dp + '%"></i>';
@@ -544,6 +578,51 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     return '<section class="card" aria-labelledby="aT"><h3 id="aT">' + esc(t('ach')) + '</h3>' +
       '<div class="row"><input type="text" id="achIn" data-keep maxlength="200" placeholder="' + esc(t('achPh')) + '" aria-label="' + esc(t('achPh')) + '">' +
       '<button type="button" class="primary" data-act="addAch">' + esc(t('add')) + '</button></div>' + list + '</section>';
+  }
+  function taskDue(x) {
+    var p = x.date.split('-').map(Number), h = x.time ? x.time.split(':').map(Number) : [23, 59];
+    return new Date(p[0], p[1] - 1, p[2], h[0], h[1]);
+  }
+  function gcalURL(x) {
+    var c = function (k) { return k.replace(/-/g, ''); }, dates;
+    if (x.time) {
+      var st = taskDue(x), en = new Date(st.getTime() + 30 * 6e4);
+      var f = function (d) { return keyOf(d).replace(/-/g, '') + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; };
+      dates = f(st) + '/' + f(en);
+    } else {
+      var n = parseKey(x.date); n.setDate(n.getDate() + 1);
+      dates = c(x.date) + '/' + c(keyOf(n));
+    }
+    var q = 'action=TEMPLATE&text=' + encodeURIComponent(x.text) + '&dates=' + dates + '&details=' + encodeURIComponent('Habit Year');
+    try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) q += '&ctz=' + encodeURIComponent(tz); } catch (e) { }
+    return 'https://calendar.google.com/calendar/render?' + q;
+  }
+  function tasksHTML() {
+    var now = new Date(), tk = todayKey();
+    var sorted = S.tasks.slice().sort(function (a, b) { return taskDue(a) - taskDue(b); });
+    var groups = [
+      { key: 'overdue', cls: 'late', items: sorted.filter(function (x) { return !x.done && taskDue(x) < now; }) },
+      { key: 'todayL', items: sorted.filter(function (x) { return !x.done && x.date === tk && taskDue(x) >= now; }) },
+      { key: 'upcoming', items: sorted.filter(function (x) { return !x.done && x.date > tk; }) },
+      { key: 'completed', items: sorted.filter(function (x) { return x.done; }).reverse() }
+    ];
+    var body = groups.filter(function (g) { return g.items.length; }).map(function (g) {
+      return '<h4 class="tgrp ' + (g.cls || '') + '">' + esc(t(g.key)) + ' (' + g.items.length + ')</h4><ul class="list tlist">' + g.items.map(function (x) {
+        var when = (x.date === tk ? t('todayL') : x.date) + (x.time ? ' · ' + x.time : '');
+        return '<li class="' + (x.done ? 'done' : '') + (g.cls ? ' ' + g.cls : '') + '"><button type="button" data-act="togTask" data-id="' + esc(x.id) +
+          '" role="checkbox" aria-checked="' + x.done + '" aria-label="' + esc(t('markTask') + ' ' + x.text) + '">' + (x.done ? '✅' : '⬜') + '</button>' +
+          '<span class="tx">' + esc(x.text) + '</span><span class="meta"><span class="dt">' + esc(when) + '</span>' +
+          (x.done ? '' : '<a class="gcal" href="' + esc(gcalURL(x)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('gcalAria') + ': ' + x.text) + '">' + esc(t('gcal')) + '</a>') +
+          '<button type="button" data-act="delTask" data-id="' + esc(x.id) + '" aria-label="' + esc(t('del') + ' ' + x.text) + '">🗑️</button></span></li>';
+      }).join('') + '</ul>';
+    }).join('');
+    return '<section class="card" aria-labelledby="tT"><h3 id="tT">📌 ' + esc(t('tasks')) + '</h3>' +
+      '<div class="row"><input type="text" id="taskIn" data-keep maxlength="200" placeholder="' + esc(t('taskPh')) + '" aria-label="' + esc(t('taskPh')) + '"></div>' +
+      '<div class="row" style="margin-top:6px"><input type="date" id="taskDate" data-keep value="' + tk + '" aria-label="' + esc(t('taskDate')) + '">' +
+      '<input type="time" id="taskTime" data-keep aria-label="' + esc(t('taskTime')) + '" title="' + esc(t('taskTime')) + '">' +
+      '<button type="button" class="primary" data-act="addTask">' + esc(t('add')) + '</button></div>' +
+      (body || '<p class="empty">' + esc(t('noTasks')) + '</p>') +
+      '<details class="tip"><summary>✉️ ' + esc(t('emailTipT')) + '</summary><p style="margin:6px 0 0">' + esc(t('emailTip')) + '</p></details></section>';
   }
   function goalsHTML() {
     var list = S.goals.length ? '<ul class="list">' + S.goals.map(function (g) {
@@ -598,7 +677,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     applyLang();
     app.classList.toggle('paint', !!S.paint);
     app.innerHTML = headerHTML() + controlsHTML() + (ui.month == null ? yearViewHTML() : monthHTML(ui.month)) +
-      statsHTML() + habitsHTML() + achHTML() + goalsHTML() + quoteHTML() + backupHTML();
+      tasksHTML() + statsHTML() + habitsHTML() + achHTML() + goalsHTML() + quoteHTML() + backupHTML();
     Object.keys(keep).forEach(function (id) { var el = document.getElementById(id); if (el) el.value = keep[id]; });
     document.querySelectorAll('[data-hs]').forEach(function (el) { var v = hs[el.getAttribute('data-hs')]; if (v != null) el.scrollLeft = v; });
     if (ui.scrollTop) { ui.scrollTop = false; window.scrollTo(0, 0); } else window.scrollTo(0, sy);
@@ -696,16 +775,24 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   function addHabit() { var v = inputVal('habitIn'); if (!v) return; S.habits.push({ id: uid(), name: v }); save(); render(); }
   function addAch() { var v = inputVal('achIn'); if (!v) return; S.ach.push({ date: todayKey(), text: v }); save(); render(); }
   function addGoal() { var v = inputVal('goalIn'); if (!v) return; S.goals.push({ id: uid(), text: v, done: false }); save(); render(); }
+  function addTask() {
+    var el = document.getElementById('taskIn'), v = el ? el.value.trim() : ''; if (!v) { if (el) el.focus(); return; }
+    var d = (document.getElementById('taskDate') || {}).value, tm = (document.getElementById('taskTime') || {}).value || '';
+    if (!KEY_RE.test(d || '')) d = todayKey();
+    if (!/^\d{2}:\d{2}$/.test(tm)) tm = '';
+    el.value = ''; var te = document.getElementById('taskTime'); if (te) te.value = '';
+    S.tasks.push({ id: uid(), text: v, date: d, time: tm, done: false }); save(); render();
+  }
   function setMsg(m, err) { ui.msg = m; ui.msgErr = !!err; }
 
   function doImport(text) {
     if (!text || !text.trim()) { setMsg(t('nothing'), true); render(); return; }
     var o;
     try { o = JSON.parse(text); } catch (e) { setMsg(t('importErr'), true); render(); return; }
-    var known = ['lang', 'year', 'habits', 'days', 'ach', 'goals', 'rew', 'paint'];
+    var known = ['lang', 'year', 'habits', 'days', 'ach', 'goals', 'tasks', 'rew', 'paint'];
     if (!isObj(o) || !known.some(function (k) { return k in o; }) ||
         ('habits' in o && !Array.isArray(o.habits)) || ('days' in o && !isObj(o.days)) ||
-        ('ach' in o && !Array.isArray(o.ach)) || ('goals' in o && !Array.isArray(o.goals)) || ('rew' in o && !isObj(o.rew))) {
+        ('ach' in o && !Array.isArray(o.ach)) || ('goals' in o && !Array.isArray(o.goals)) || ('tasks' in o && !Array.isArray(o.tasks)) || ('rew' in o && !isObj(o.rew))) {
       setMsg(t('importErr'), true); render(); return;
     }
     S = sanitize(Object.assign(JSON.parse(JSON.stringify(S)), o));
@@ -761,6 +848,10 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
       case 'delAch': S.ach.splice(+el.getAttribute('data-i'), 1); save(); render(); break;
       case 'addGoal': addGoal(); break;
       case 'togGoal': S.goals.forEach(function (g) { if (g.id === el.getAttribute('data-id')) g.done = !g.done; }); save(); render(); break;
+      case 'addTask': addTask(); break;
+      case 'togTask': S.tasks.forEach(function (x) { if (x.id === el.getAttribute('data-id')) x.done = !x.done; }); save(); render(); break;
+      case 'delTask': var tid = el.getAttribute('data-id'); S.tasks = S.tasks.filter(function (x) { return x.id !== tid; }); save(); render(); break;
+      case 'dismissToast': hideToast(); break;
       case 'delGoal': var gid = el.getAttribute('data-id'); S.goals = S.goals.filter(function (g) { return g.id !== gid; }); save(); render(); break;
       case 'show': ui.backup = exportText(); setMsg(''); var ta0 = document.getElementById('backupTa'); if (ta0) ta0.value = ui.backup; render(); break;
       case 'copy': copyData(); break;
@@ -789,6 +880,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     if (id === 'habitIn') { e.preventDefault(); addHabit(); }
     else if (id === 'achIn') { e.preventDefault(); addAch(); }
     else if (id === 'goalIn') { e.preventDefault(); addGoal(); }
+    else if (id === 'taskIn') { e.preventDefault(); addTask(); }
   });
 
   /* drag-to-select (paint mode) */
@@ -850,7 +942,29 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     setText('clkDate', fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
     setText('clkHijri', fmt({ day: 'numeric', month: 'long', year: 'numeric' }, 'islamic-umalqura'));
   }
-  setInterval(updateClock, 1000);
+  var toast = document.getElementById('toast'), fired = {}, lastMin = '';
+  function hideToast() { toast.hidden = true; toast.innerHTML = ''; }
+  function checkReminders() {
+    var now = Date.now(), due = [];
+    S.tasks.forEach(function (x) {
+      if (x.done || !x.time || fired[x.id]) return;
+      var d = taskDue(x).getTime();
+      if (now >= d && now - d < 60000) { fired[x.id] = 1; due.push(x); }
+    });
+    if (!due.length) return;
+    toast.innerHTML = '<span class="tx">' + esc(t('remind')) + ' ' + esc(due.map(function (x) { return x.text; }).join('، ')) + '</span>' +
+      '<button type="button" data-act="dismissToast">' + esc(t('dismiss')) + '</button>';
+    toast.hidden = false;
+  }
+  setInterval(function () {
+    updateClock(); checkReminders();
+    var m = todayKey() + '|' + S.tasks.filter(function (x) { return !x.done && taskDue(x) < new Date(); }).length;
+    if (m !== lastMin) { // a task became overdue or the day changed: re-render, unless the user is busy
+      var first = !lastMin; lastMin = m;
+      var a = document.activeElement;
+      if (!first && !drag && cel.hidden && !(a && a.matches && a.matches('input,textarea,select'))) render();
+    }
+  }, 1000);
   function boot() { render(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
