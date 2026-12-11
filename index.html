@@ -342,7 +342,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   var LANGS = ['ar', 'en', 'fr', 'es'];
   var ICONS = ['❄️','💝','🌱','🌷','☀️','🏖️','🍉','🌻','🍂','🎃','🍁','🎄'];
   var THEMES = ['#38bdf8','#f472b6','#4ade80','#fb7185','#facc15','#22d3ee','#f97316','#fbbf24','#d97706','#a855f7','#b45309','#16a34a'];
-  var APP_VERSION = '3.3';
+  var APP_VERSION = '3.4';
   var CUR_YEAR = new Date().getFullYear();
   var BASE_YEARS = [2026, 2027, 2028, CUR_YEAR - 1, CUR_YEAR, CUR_YEAR + 1].filter(function (y, i, a) { return a.indexOf(y) === i; }).sort();
   var TABS = ['today', 'year', 'stats', 'tasks', 'me'];
@@ -1384,14 +1384,20 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     return S.habits.length > 0 && !!e && S.habits.every(function (h) { return e[h.id] === 1 || e[h.id] === -1; });
   }
   function snapFb(keys) { return { p: pctMap(keys), r: reviewed(todayKey()) }; }
-  function feedback(b) {
-    var keys = Object.keys(b.p), tk = todayKey();
-    if (keys.some(function (k) { return b.p[k] < 100 && dayPct(k) === 100; })) { celebrate('p100'); return; }
-    if (crossed(b.p)) { celebrate('p85'); return; }
-    if (b.p[tk] != null && !b.r && reviewed(tk) && dayPct(tk) < REWARD_AT) {
-      var st; try { st = JSON.parse(localStorage.getItem(MSG_KEY) || '{}'); } catch (e) { st = {}; }
-      if (!isObj(st) || st.consDay === tk) return; // encourage once per day
-      st.consDay = tk; try { localStorage.setItem(MSG_KEY, JSON.stringify(st)); } catch (e) { }
+  function feedback(b) { // at most one message per day: praise (85%+ or 100%), or encouragement
+    var keys = Object.keys(b.p), tk = todayKey(), st;
+    try { st = JSON.parse(localStorage.getItem(MSG_KEY) || '{}'); } catch (e) { st = {}; }
+    if (!isObj(st)) st = {};
+    var shown = isObj(st.celDays) ? st.celDays : {};
+    function mark(k) {
+      shown[k] = 1;
+      var ks = Object.keys(shown).sort(); while (ks.length > 120) delete shown[ks.shift()]; // keep it small
+      st.celDays = shown; try { localStorage.setItem(MSG_KEY, JSON.stringify(st)); } catch (e) { }
+    }
+    var hit = keys.filter(function (k) { return b.p[k] < REWARD_AT && dayPct(k) >= REWARD_AT && !shown[k]; })[0];
+    if (hit) { mark(hit); celebrate(dayPct(hit) === 100 ? 'p100' : 'p85'); return; }
+    if (b.p[tk] != null && !b.r && reviewed(tk) && dayPct(tk) < REWARD_AT && !shown[tk] && st.consDay !== tk) {
+      st.consDay = tk; try { localStorage.setItem(MSG_KEY, JSON.stringify(st)); } catch (e) { } // praise can still follow if the day recovers
       celebrate('cons');
     }
   }
