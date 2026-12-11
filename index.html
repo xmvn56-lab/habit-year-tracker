@@ -37,6 +37,10 @@ h1{font-size:1.25rem;margin:4px 0 2px;color:var(--accent)}
 h2{font-size:1.08rem;margin:0}
 h3{font-size:1rem;margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 10px;font-size:.9rem}
+.clock{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
+.clock .tm{font-size:1.5rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock .dt{font-weight:600}
+.clock .hj{color:var(--muted);font-size:.88rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:32px;min-width:32px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:4px 10px;cursor:pointer}
@@ -445,7 +449,8 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     return '<div class="rbox' + (isMonth ? ' mbox' : '') + '"><span class="rl">' + esc(label) + '</span><span class="rp">' + pct + '%</span>' + body + '</div>';
   }
   function headerHTML() {
-    return '<header><h1>' + esc(t('title')) + '</h1><p class="sub">' + esc(t('subtitle')) + '</p></header>';
+    return '<header><h1>' + esc(t('title')) + '</h1><p class="sub">' + esc(t('subtitle')) + '</p>' +
+      '<p class="clock" aria-live="off"><span class="tm" id="clkTime"></span><span class="dt" id="clkDate"></span><span class="hj" id="clkHijri"></span></p></header>';
   }
   function controlsHTML() {
     var years = BASE_YEARS.slice(); if (years.indexOf(S.year) < 0) { years.push(S.year); years.sort(); }
@@ -598,6 +603,7 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
     document.querySelectorAll('[data-hs]').forEach(function (el) { var v = hs[el.getAttribute('data-hs')]; if (v != null) el.scrollLeft = v; });
     if (ui.scrollTop) { ui.scrollTop = false; window.scrollTo(0, 0); } else window.scrollTo(0, sy);
     if (focusId) { var f = document.getElementById(focusId); if (f && f.matches('input,select,textarea')) f.focus({ preventScroll: true }); }
+    updateClock();
     if (ui.month != null) drawChart(ui.month);
   }
   function drawChart(m) {
@@ -833,6 +839,18 @@ textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:
   document.addEventListener('pointercancel', endDrag);
 
   /* ---------- boot ---------- */
+  /* live date and time (Latin digits, plus the Hijri date) */
+  function fmt(opts, cal) {
+    try { return new Intl.DateTimeFormat(S.lang + '-u-' + (cal ? 'ca-' + cal + '-' : '') + 'nu-latn', opts).format(new Date()); }
+    catch (e) { return ''; }
+  }
+  function setText(id, v) { var el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; }
+  function updateClock() {
+    setText('clkTime', fmt({ hour: 'numeric', minute: '2-digit', second: '2-digit' }));
+    setText('clkDate', fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    setText('clkHijri', fmt({ day: 'numeric', month: 'long', year: 'numeric' }, 'islamic-umalqura'));
+  }
+  setInterval(updateClock, 1000);
   function boot() { render(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
